@@ -8,12 +8,17 @@
 let adminTab = 'geral';
 const ADMIN = { cfg: null, services: [], staff: [], bookings: [] };
 
+function slugOkFront(v) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length >= 3 && v.length <= 40;
+}
+
 const ADMIN_TABS = [
   ['geral', 'layout-dashboard', 'Visão geral'],
   ['agendamentos', 'calendar-days', 'Agendamentos'],
   ['servicos', 'scissors', 'Serviços'],
   ['equipe', 'users', 'Equipe'],
   ['horarios', 'clock-3', 'Horários'],
+  ['empresas', 'building-2', 'Empresas'],
   ['financeiro', 'wallet', 'Financeiro'],
   ['aparencia', 'palette', 'Aparência']
 ];
@@ -80,7 +85,7 @@ function paintAdmin() {
   const m = $('#ad-main'); if (!m) return;
   const views = {
     geral: adGeral, agendamentos: adAgendamentos, servicos: adServicos, equipe: adEquipe,
-    horarios: adHorarios, financeiro: adFinanceiro, aparencia: adAparencia
+    horarios: adHorarios, empresas: adEmpresas, financeiro: adFinanceiro, aparencia: adAparencia
   };
   try { m.innerHTML = views[adminTab](); }
   catch (e) { m.innerHTML = '<p class="hint">Erro: ' + esc(e.message) + '</p>'; }
@@ -398,6 +403,66 @@ async function pushHours(msg) {
   } catch (e) { toast(e.message, false); }
 }
 
+/* ═════════ empresas (super-admin) ═════════ */
+async function adEmpresas() {
+  let tenants = [];
+  let err = null;
+  try {
+    tenants = await Data.tenants();
+  } catch (e) {
+    err = e.message;
+  }
+
+  if (err && /403/.test(err)) {
+    return '<div class="panel"><h3>Empresas cadastradas</h3>'
+      + '<p class="hint">Acesso restrito a super-administrador. '
+      + 'Defina SUPER_ADMIN_EMAILS nas variáveis de ambiente e faça login com um e-mail autorizado.</p></div>';
+  }
+  if (err) {
+    return '<div class="panel"><h3>Empresas cadastradas</h3>'
+      + '<p class="hint">Não foi possível carregar: ' + esc(err) + '</p></div>';
+  }
+
+  let rows = '';
+  (tenants || []).forEach((t) => {
+    rows += '<tr>'
+      + '<td><b>' + esc(t.name) + '</b><br>'
+      + '<span class="hint">' + esc(t.slug) + '</span></td>'
+      + '<td>' + esc(t.tagline || '—') + '</td>'
+      + '<td>' + (t.is_active ? '<span class="pill ok">Ativa</span>' : '<span class="pill dgr">Desativada</span>') + '</td>'
+      + '<td>' + (t.is_default ? '<span class="pill">Padrão</span>' : '—') + '</td>'
+      + '<td><div class="actions">'
+      + '<a class="icon-btn" href="/' + esc(t.slug) + '" target="_blank" rel="noopener" title="Abrir página">'
+      + '<i data-lucide="external-link"></i></a>'
+      + (!t.is_default ? '<button class="icon-btn danger" data-tenant-del="' + esc(t.id) + '" title="Desativar">'
+      + '<i data-lucide="trash-2"></i></button>' : '')
+      + '</div></td></tr>';
+  });
+  if (!rows) rows = '<tr><td colspan="5" class="hint">Nenhuma empresa cadastrada.</td></tr>';
+
+  return '<div class="admin-head"><div><h2>Empresas cadastradas</h2>'
+    + '<p>Gerencie quais empresas estão ativas no aplicativo</p></div>'
+    + '<button class="btn btn-solid btn-sm" id="emp-add"><i data-lucide="plus"></i>Nova empresa</button></div>'
+    + '<div class="tbl-wrap tbl-scroll"><table class="tbl"><thead><tr>'
+    + '<th>Empresa</th><th>Slogan</th><th>Status</th><th>Padrão</th><th></th></tr></thead><tbody>'
+    + rows + '</tbody></table></div>'
+    + '<div class="panel" id="emp-form-panel" style="display:none;margin-top:24px">'
+    + '<h3>Nova empresa</h3>'
+    + '<div class="grid2">'
+    + '<div class="field"><label>Endereço (slug)</label>'
+    + '<input class="input" id="emp-slug" placeholder="minha-empresa" spellcheck="false"></div>'
+    + '<div class="field"><label>Nome da empresa</label><input class="input" id="emp-name" placeholder="Minha Empresa"></div>'
+    + '</div>'
+    + '<div class="field"><label>Slogan (opcional)</label>'
+    + '<input class="input" id="emp-tag" placeholder="Breve descrição"></div>'
+    + '<div class="field"><label>Telefone</label><input class="input" id="emp-phone" placeholder="(11) 90000-0000"></div>'
+    + '<div class="field"><label>Endereço</label><input class="input" id="emp-addr" placeholder="Rua, número, bairro"></div>'
+    + '<div class="modal-actions" style="margin-top:16px">'
+    + '<button class="btn btn-ghost btn-sm" id="emp-cancel">Cancelar</button>'
+    + '<button class="btn btn-accent btn-sm" id="emp-save">Criar empresa</button>'
+    + '</div></div>';
+}
+
 /* ═════════ financeiro ═════════ */
 function adFinanceiro() {
   const bs = allBookings().filter((b) => b.status !== 'cancelado');
@@ -640,6 +705,45 @@ function wireAdmin() {
     collectHours();
     await pushHours('Horários atualizados — refletidos no agendamento');
     paintAdmin(); refreshIcons();
+  });
+
+  /* empresas (super-admin) */
+  T('#emp-add', function () {
+    const p = $('#emp-form-panel');
+    if (p) p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    $('#emp-slug').focus();
+  });
+  T('#emp-cancel', function () {
+    $('#emp-form-panel').style.display = 'none';
+  });
+  T('#emp-save', async function () {
+    const btn = $('#emp-save');
+    const slug = String($('#emp-slug').value || '').trim().toLowerCase();
+    const name = $('#emp-name').value.trim();
+    if (!slugOkFront(slug)) return toast('Endereço inválido: use letras minúsculas, números e hífen (3 a 40)', false);
+    if (name.length < 2) return toast('Informe o nome da empresa', false);
+    btn.disabled = true;
+    try {
+      await Data.createTenant({ slug, name, tagline: $('#emp-tag').value.trim(), phone: $('#emp-phone').value.trim(), address: $('#emp-addr').value.trim() });
+      toast('Empresa criada');
+      $('#emp-form-panel').style.display = 'none';
+      $('#emp-slug').value = ''; $('#emp-name').value = ''; $('#emp-tag').value = ''; $('#emp-phone').value = ''; $('#emp-addr').value = '';
+      await reloadTab();
+    } catch (e) {
+      btn.disabled = false;
+      toast(e.message || 'Não foi possível criar a empresa', false);
+    }
+  });
+  $$('[data-tenant-del]').forEach((b) => {
+    b.onclick = function () {
+      confirmModal('Desativar esta empresa?', 'Desativar', async function () {
+        try {
+          await Data.deactivateTenant(b.dataset.tenantDel);
+          toast('Empresa desativada');
+          await reloadTab();
+        } catch (e) { toast(e.message, false); }
+      });
+    };
   });
 
   /* aparência */

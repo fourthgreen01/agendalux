@@ -271,6 +271,21 @@ const Data = {
       return { ok: true };
     }
     return API.del('/api/admin' + qs({ section: 'staff', id: id, slug: TENANT_SLUG }));
+  },
+
+  /* ═════════ gestão de empresas (super-admin) ═════════ */
+  async tenants() {
+    if (OFFLINE) return [];
+    const r = await API.get('/api/admin' + qs({ section: 'tenants' }));
+    return r.tenants || [];
+  },
+  async createTenant(payload) {
+    if (OFFLINE) return { ok: false, error: 'modo demonstração' };
+    return API.post('/api/admin' + qs({ section: 'tenants' }), payload);
+  },
+  async deactivateTenant(id) {
+    if (OFFLINE) return { ok: false, error: 'modo demonstração' };
+    return API.del('/api/admin' + qs({ section: 'tenants', id: id }));
   }
 };
 

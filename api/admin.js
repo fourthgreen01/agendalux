@@ -12,7 +12,8 @@ const { fail, handler } = require('./_lib/http');
 const SECTIONS = {
   config: require('./_lib/actions/admin-config'),
   services: require('./_lib/actions/admin-services'),
-  staff: require('./_lib/actions/admin-staff')
+  staff: require('./_lib/actions/admin-staff'),
+  tenants: require('./_lib/actions/admin-tenants')
 };
 
 module.exports = handler(async (req, res) => {
