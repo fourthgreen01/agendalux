@@ -78,22 +78,22 @@ async function renderAdmin() {
     }
     return;
   }
-  paintAdmin(); refreshIcons();
+  await paintAdmin(); refreshIcons();
 }
 
-function paintAdmin() {
+async function paintAdmin() {
   const m = $('#ad-main'); if (!m) return;
   const views = {
     geral: adGeral, agendamentos: adAgendamentos, servicos: adServicos, equipe: adEquipe,
     horarios: adHorarios, empresas: adEmpresas, financeiro: adFinanceiro, aparencia: adAparencia
   };
-  try { m.innerHTML = views[adminTab](); }
+  try { m.innerHTML = await views[adminTab](); }
   catch (e) { m.innerHTML = '<p class="hint">Erro: ' + esc(e.message) + '</p>'; }
   refreshIcons(); wireAdmin();
 }
 
 async function reloadTab() {
-  try { await loadAdminData(); paintAdmin(); refreshIcons(); }
+  try { await loadAdminData(); await paintAdmin(); refreshIcons(); }
   catch (e) { toast(e.message, false); }
 }
 

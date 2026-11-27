@@ -4,7 +4,7 @@
 
 /* ═════════ ROUTER ═════════ */
 window.addEventListener('hashchange', route);
-function route() {
+async function route() {
   const h = location.hash || '#/home';
   const map = {
     '#/home': renderHome, '#/booking': renderBooking, '#/obrigado': renderThanks,
@@ -18,7 +18,7 @@ function route() {
   }
   if (h === '#/obrigado' && !readStore(K.last, null)) return go('#/home');
   window.scrollTo(0, 0);
-  try { fn(); } catch (e) { console.error(e); toast('Erro ao renderizar página: ' + e.message, false); }
+  try { await fn(); } catch (e) { console.error(e); toast('Erro ao renderizar página: ' + e.message, false); }
   refreshIcons();
 }
 

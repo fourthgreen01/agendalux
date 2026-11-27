@@ -633,7 +633,7 @@ async function boot() {
 
   /* rota inicial */
   try {
-    if (typeof route === 'function') route();
+    if (typeof route === 'function') await route();
     else location.hash = location.hash || '#/home';
   } catch (e) {
     console.error(e);
