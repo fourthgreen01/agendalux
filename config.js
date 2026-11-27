@@ -628,6 +628,14 @@ async function boot() {
   applyTheme();
   document.title = (CONFIG.company.name || 'Agendamentos') + ' · Agendamentos';
 
+  /* verificação do trial grátis de 15 dias */
+  let TRIAL_EXPIRED = false;
+  try {
+    const te = CONFIG.company && CONFIG.company.trial_ends_at;
+    if (te && new Date(te).getTime() <= Date.now()) TRIAL_EXPIRED = true;
+  } catch (e) { /* ignora */ }
+  window.__TRIAL_EXPIRED = TRIAL_EXPIRED;
+
   if (window.Splash) Splash.step('Quase pronto…', 75);
   await Data.restoreSession();
 

@@ -81,6 +81,7 @@ module.exports = handler(async (req, res) => {
       slug, name, tagline, phone, address,
       country: 'BR', timezone: 'America/Sao_Paulo',
       is_active: true, is_default: false,
+      trial_ends_at: new Date(Date.now() + 15 * 86400000).toISOString(),
       theme: { bg: '#F4EFE6', surface: '#FDFAF3', ink: '#1D1A16', accent: '#B4652E', line: '#E2D9C8' },
       amenities: [],
       hours: {

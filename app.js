@@ -2,13 +2,22 @@
    APP.JS — site público, agendamento em etapas, obrigado, login/cadastro
    ═══════════════════════════════════════════════════════════════════ */
 
+function slugOkFront(v) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length >= 3 && v.length <= 40;
+}
+
 /* ═════════ ROUTER ═════════ */
 window.addEventListener('hashchange', route);
 async function route() {
   const h = location.hash || '#/home';
+  /* trial expirado → força tela de pagamento (exceto login/cadastro/admin) */
+  if (window.__TRIAL_EXPIRED && !['#/login', '#/cadastro', '#/admin'].includes(h)) {
+    return go('#/pagamento');
+  }
   const map = {
     '#/home': renderHome, '#/booking': renderBooking, '#/obrigado': renderThanks,
-    '#/admin': renderAdmin, '#/login': renderLogin, '#/cadastro': renderRegister
+    '#/admin': renderAdmin, '#/login': renderLogin, '#/cadastro': renderRegister,
+    '#/pagamento': renderTrialExpired
   };
   const fn = map[h] || renderHome;
   const me = session();
@@ -20,6 +29,32 @@ async function route() {
   window.scrollTo(0, 0);
   try { await fn(); } catch (e) { console.error(e); toast('Erro ao renderizar página: ' + e.message, false); }
   refreshIcons();
+}
+
+function renderTrialExpired() {
+  const name = (CONFIG.company && CONFIG.company.name) || 'Sua empresa';
+  $('#app').innerHTML =
+    '<div class="auth-shell">'
+    + '<div class="auth-card" style="max-width:460px">'
+    + '<div class="brand-logo">' + logoHTML() + '</div>'
+    + '<h2>Trial gratuito encerrado</h2>'
+    + '<p class="asub">O teste gratuito de 15 dias de <b>' + esc(name) + '</b> terminou.</p>'
+    + '<div class="field"><label>Plano</label>'
+    + '<select class="input" id="tp-plan">'
+    + '<option value="mensal">Mensal — R$ 49,00/mês</option>'
+    + '<option value="anual">Anual — R$ 490,00/ano (2 meses grátis)</option>'
+    + '</select></div>'
+    + '<div class="field"><label>E-mail para cobrança</label>'
+    + '<input class="input" id="tp-email" type="email" placeholder="seu@email.com"></div>'
+    + '<button class="btn btn-accent" style="width:100%" id="tp-go">Assinar plano <i data-lucide="credit-card"></i></button>'
+    + '<p class="auth-alt" style="text-align:center;margin-top:14px">Quer mais tempo? <a href="https://wa.me/5544988074466" target="_blank" rel="noopener">fale conosco no WhatsApp</a></p>'
+    + '</div></div>';
+  refreshIcons();
+  $('#tp-go').onclick = function () {
+    const email = $('#tp-email').value.trim();
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Informe um e-mail válido', false);
+    toast('Plano selecionado — entraremos em contato para ativar');
+  };
 }
 
 /* navegação genérica por atributo data-go */
@@ -543,6 +578,10 @@ function renderRegister() {
     + '<h2>Criar conta</h2><p class="asub">Agende mais rápido e guarde seu histórico</p>'
     + '<div class="field"><label>Nome completo</label>'
     + '<input class="input" id="r-name" placeholder="Seu nome"></div>'
+    + '<div class="field"><label>Endereço da sua página (slug)</label>'
+    + '<input class="input" id="r-slug" placeholder="minha-empresa" spellcheck="false" '
+    + 'title="só letras minúsculas, números e hífen">'
+    + '<span class="hint" style="font-size:11px">Sua página ficará em /seu-slug</span></div>'
     + '<div class="field"><label>Telefone / WhatsApp</label>'
     + '<input class="input" id="r-phone" placeholder="(11) 90000-0000"></div>'
     + '<div class="field"><label>E-mail</label>'
@@ -557,8 +596,10 @@ function renderRegister() {
   $('#r-phone').oninput = (e) => { e.target.value = maskPhone(e.target.value); };
   $('#r-go').onclick = async function () {
     const name = $('#r-name').value.trim(), phone = $('#r-phone').value,
-      email = $('#r-email').value.trim(), pass = $('#r-pass').value;
+      email = $('#r-email').value.trim(), pass = $('#r-pass').value,
+      slug = String($('#r-slug').value || '').trim().toLowerCase();
     if (name.length < 2) return toast('Informe seu nome', false);
+    if (!slugOkFront(slug)) return toast('Slug inválido: use letras minúsculas, números e hífen (3 a 40)', false);
     if (phone.replace(/\D/g, '').length < 10) return toast('Telefone inválido', false);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('E-mail inválido', false);
     if (pass.length < 8 || !/[A-Za-z]/.test(pass) || !/\d/.test(pass)) {
@@ -567,9 +608,9 @@ function renderRegister() {
     const btn = $('#r-go');
     btn.disabled = true; btn.textContent = 'Criando…';
     try {
-      await Data.register({ name: name, email: email, phone: phone, password: pass });
+      await Data.register({ name: name, email: email, phone: phone, password: pass, slug: slug });
       toast('Conta criada! Bem-vindo(a)');
-      go('#/home');
+      go('#/admin');
     } catch (e) {
       btn.disabled = false; btn.textContent = 'Criar minha conta';
       toast(e.message, false);
