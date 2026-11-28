@@ -1,4 +1,4 @@
-/* ══════════ TEMA (editável pelo painel Admin → Aparência) ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ TEMA (editável pelo painel Admin → Aparência) ╝╝╝╝╝╝╝╝╝╝ */
 :root{
   --bg:#F4EFE6; --surface:#FDFAF3; --ink:#1D1A16; --accent:#B4652E;
   --line:#E2D9C8; --muted:#8B8172; --ok:#4C7A4C; --danger:#A8452E;
@@ -25,7 +25,7 @@ a{color:inherit;text-decoration:none}
   color:color-mix(in srgb,var(--ink) 4.5%,transparent);pointer-events:none;user-select:none;
   white-space:nowrap;overflow:hidden;height:.62em;z-index:0}
 
-/* ══════════ botões ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ botões ╝╝╝╝╝╝╝╝╝╝ */
 .btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;
   padding:13px 26px;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 .link-arrow .lucide{width:14px;height:14px;transition:transform .2s}
 .link-arrow:hover .lucide{transform:translateX(4px)}
 
-/* ══════════ inputs ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ inputs ╝╝╝╝╝╝╝╝╝╝ */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
 .field label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .input{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
@@ -58,7 +58,7 @@ textarea.input{resize:vertical;min-height:80px}
 .field.invalid .input{border-color:var(--danger)}
 .hint{font-size:12.5px;color:var(--muted)}
 
-/* ══════════ HOME ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ HOME ╝╝╝╝╝╝╝╝╝╝ */
 .topbar{display:flex;justify-content:space-between;align-items:center;padding:20px 0;
   font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .topbar a:hover{color:var(--ink)}
@@ -116,7 +116,7 @@ textarea.input{resize:vertical;min-height:80px}
 footer.site{padding:26px 0 60px;font-size:12.5px;color:var(--muted);display:flex;
   justify-content:space-between;flex-wrap:wrap;gap:10px;position:relative;z-index:1}
 
-/* ══════════ BOOKING ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ BOOKING ╝╝╝╝╝╝╝╝╝╝ */
 .page-head{padding:52px 0 8px;text-align:center;position:relative;z-index:1}
 .page-head h2{font-family:var(--font-serif);font-weight:500;font-size:clamp(30px,4vw,44px);letter-spacing:-.01em}
 .page-head p{color:var(--muted);margin-top:6px}
@@ -190,7 +190,7 @@ footer.site{padding:26px 0 60px;font-size:12.5px;color:var(--muted);display:flex
 .summary .total{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
 .summary .total strong{font-family:var(--font-serif);font-size:20px}
 
-/* ══════════ MODAL ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ MODAL ╝╝╝╝╝╝╝╝╝╝ */
 .overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 45%,transparent);
   backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;
   animation:fadein .2s;overflow-y:auto}
@@ -220,7 +220,7 @@ footer.site{padding:26px 0 60px;font-size:12.5px;color:var(--muted);display:flex
 .pay-opt.sel .tag{border-color:var(--accent);color:var(--accent)}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
 
-/* ══════════ OBRIGADO · ticket ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ OBRIGADO · ticket ╝╝╝╝╝╝╝╝╝╝ */
 .thanks-shell{max-width:520px;margin:0 auto;padding:64px 24px 120px;position:relative;z-index:1;text-align:center}
 .check-ring{width:64px;height:64px;border-radius:50%;background:var(--accent);color:#fff;
   display:flex;align-items:center;justify-content:center;margin:0 auto 22px;
@@ -260,7 +260,7 @@ footer.site{padding:26px 0 60px;font-size:12.5px;color:var(--muted);display:flex
 .remind-btn .lucide{width:17px;height:17px}
 .thanks-links{display:flex;justify-content:center;gap:26px;margin-top:30px;flex-wrap:wrap}
 
-/* ══════════ AUTH ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ AUTH ╝╝╝╝╝╝╝╝╝╝ */
 .auth-shell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;position:relative}
 .auth-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
   padding:44px 40px;width:100%;max-width:400px;position:relative;z-index:1}
@@ -274,7 +274,7 @@ footer.site{padding:26px 0 60px;font-size:12.5px;color:var(--muted);display:flex
 .demo-hint b{color:var(--ink)}
 .auth-back{position:absolute;top:26px;left:26px;z-index:1}
 
-/* ══════════ ADMIN ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ ADMIN ╝╝╝╝╝╝╝╝╝╝ */
 .admin{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
 .admin-side{border-right:1px solid var(--line);background:var(--surface);padding:24px 16px;
   display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
@@ -360,7 +360,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .hbar .track{height:6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .hbar .fill{height:100%;border-radius:999px;background:var(--accent);transition:width .6s ease}
 
-/* ══════════ toast + erro visível ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ toast + erro visível ╝╝╝╝╝╝╝╝╝╝ */
 #toast-root{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);z-index:200;
   display:flex;flex-direction:column;gap:10px;align-items:center;width:max-content;max-width:92vw}
 .toast{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border-radius:999px;
@@ -369,7 +369,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .toast.err .lucide{color:#E8836B}
 .toast.out{opacity:0;transition:opacity .3s}
 
-/* ══════════ responsivo ══════════ */
+/* ╝╝╝╝╝╝╝╝╝╝ responsivo ╝╝╝╝╝╝╝╝╝╝ */
 @media(max-width:900px){
   .hero{grid-template-columns:1fr;gap:36px;padding-bottom:48px}
   .admin{grid-template-columns:1fr}
@@ -441,3 +441,17 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .stf-photo-prev img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .stf-photo-acts{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
 .logo-upload .brand-logo img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* ---------- cards de empresas (super-admin) ---------- */
+.emp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:20px}
+.emp-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.emp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.emp-info .emp-name{font-family:var(--font-serif);font-size:17px;font-weight:600}
+.emp-info .emp-slug{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.emp-status{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.emp-body{display:flex;flex-direction:column;gap:8px}
+.emp-row{display:flex;justify-content:space-between;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding:6px 0;font-size:13.5px}
+.emp-row .emp-lbl{color:var(--muted);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.emp-row .emp-val{color:var(--ink);font-weight:600;text-align:right}
+.emp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.emp-actions .btn{flex:1;min-width:110px;justify-content:center}

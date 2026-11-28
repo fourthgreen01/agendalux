@@ -40,7 +40,7 @@ module.exports = handler(async (req, res) => {
   if (method === 'GET') {
     if (!methodGuard(res, req, ['GET'])) return;
     const { data, error } = await db.from('tenants')
-      .select('id, slug, name, tagline, phone, address, instagram, facebook, is_active, is_default, created_at, updated_at')
+      .select('id, slug, name, tagline, phone, address, instagram, facebook, is_active, is_default, trial_ends_at, created_at, updated_at')
       .order('created_at', { ascending: false });
     if (error) return fail(res, 500, 'Erro ao listar empresas');
     ok(res, { tenants: (data || []).map((t) => ({
@@ -48,6 +48,7 @@ module.exports = handler(async (req, res) => {
       phone: t.phone || '', address: t.address || '',
       instagram: t.instagram || '', facebook: t.facebook || '',
       is_active: !!t.is_active, is_default: !!t.is_default,
+      trial_ends_at: t.trial_ends_at || null,
       created_at: t.created_at, updated_at: t.updated_at
     })) });
     return;

@@ -6,7 +6,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 let adminTab = 'geral';
-const ADMIN = { cfg: null, services: [], staff: [], bookings: [] };
+const ADMIN = { cfg: null, services: [], staff: [], bookings: [], tenants: [] };
 
 function slugOkFront(v) {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length >= 3 && v.length <= 40;
@@ -29,10 +29,11 @@ async function loadAdminData() {
   CONFIG = mergeConfig(CONFIG, cfg);
   applyTheme();
   document.title = (CONFIG.company.name || 'Painel') + ' · Painel';
-  const res = await Promise.all([Data.services(), Data.staff(), Data.bookings()]);
+  const res = await Promise.all([Data.services(), Data.staff(), Data.bookings(), Data.tenants()]);
   ADMIN.services = res[0];
   ADMIN.staff = res[1];
   ADMIN.bookings = res[2];
+  ADMIN.tenants = res[3];
 }
 
 async function renderAdmin() {
@@ -404,13 +405,26 @@ async function pushHours(msg) {
 }
 
 /* ═════════ empresas (super-admin) ═════════ */
+/* verifica se o usuário logado é super-admin (chama endpoint protegido) */
+async function requireSuperAdmin() {
+  try {
+    await Data.tenants();
+    return { ok: true };
+  } catch (e) {
+    if (e.status === 403) { toast('Acesso restrito a super-administrador', false); return null; }
+    toast(e.message, false); return null;
+  }
+}
+
 async function adEmpresas() {
   let tenants = [];
   let err = null;
   try {
     tenants = await Data.tenants();
+    ADMIN.tenants = tenants;
   } catch (e) {
     err = e.message;
+    tenants = ADMIN.tenants || [];
   }
 
   if (err && /403/.test(err)) {
@@ -423,29 +437,53 @@ async function adEmpresas() {
       + '<p class="hint">Não foi possível carregar: ' + esc(err) + '</p></div>';
   }
 
-  let rows = '';
+  const now = Date.now();
+  let cards = '';
   (tenants || []).forEach((t) => {
-    rows += '<tr>'
-      + '<td><b>' + esc(t.name) + '</b><br>'
-      + '<span class="hint">' + esc(t.slug) + '</span></td>'
-      + '<td>' + esc(t.tagline || '—') + '</td>'
-      + '<td>' + (t.is_active ? '<span class="pill ok">Ativa</span>' : '<span class="pill dgr">Desativada</span>') + '</td>'
-      + '<td>' + (t.is_default ? '<span class="pill">Padrão</span>' : '—') + '</td>'
-      + '<td><div class="actions">'
-      + '<a class="icon-btn" href="/' + esc(t.slug) + '" target="_blank" rel="noopener" title="Abrir página">'
-      + '<i data-lucide="external-link"></i></a>'
-      + (!t.is_default ? '<button class="icon-btn danger" data-tenant-del="' + esc(t.id) + '" title="Desativar">'
-      + '<i data-lucide="trash-2"></i></button>' : '')
-      + '</div></td></tr>';
+    const exp = t.trial_ends_at ? new Date(t.trial_ends_at).getTime() : null;
+    const dias = exp ? Math.max(0, Math.ceil((exp - now) / 86400000)) : 0;
+    const trialAtivo = exp && exp > now;
+    const statusPill = t.is_active ? '<span class="pill ok">Ativa</span>' : '<span class="pill dgr">Desativada</span>';
+    const trialPill = !t.is_active ? '<span class="pill dgr">Bloqueada</span>'
+      : trialAtivo ? '<span class="pill pay">Trial ' + dias + ' dia(s)</span>'
+      : '<span class="pill dgr">Trial expirado</span>';
+
+    cards += '<div class="emp-card" data-tenant-id="' + esc(t.id) + '">'
+      + '<div class="emp-head">'
+      + '<div class="emp-info">'
+      + '<div class="emp-name"><b>' + esc(t.name) + '</b></div>'
+      + '<div class="emp-slug">' + esc(t.slug) + '</div>'
+      + '</div>'
+      + '<div class="emp-status">' + statusPill + ' ' + trialPill + '</div>'
+      + '</div>'
+      + '<div class="emp-body">'
+      + '<div class="emp-row"><span class="emp-lbl">Slogan</span><span class="emp-val">' + esc(t.tagline || '—') + '</span></div>'
+      + '<div class="emp-row"><span class="emp-lbl">Telefone</span><span class="emp-val">' + esc(t.phone || '—') + '</span></div>'
+      + '<div class="emp-row"><span class="emp-lbl">Endereço</span><span class="emp-val">' + esc(t.address || '—') + '</span></div>'
+      + '<div class="emp-row"><span class="emp-lbl">Padrão</span><span class="emp-val">' + (t.is_default ? 'Sim' : 'Não') + '</span></div>'
+      + '</div>'
+      + '<div class="emp-actions">'
+      + '<a class="btn btn-ghost btn-sm" href="/' + esc(t.slug) + '" target="_blank" rel="noopener">'
+      + '<i data-lucide="external-link"></i> Ver página</a>'
+      + '<button class="btn btn-ghost btn-sm" data-emp-edit="' + esc(t.id) + '">'
+      + '<i data-lucide="edit-3"></i> Editar</button>'
+      + (t.is_default ? '<button class="btn btn-ghost btn-sm" disabled style="opacity:.5">'
+      + '<i data-lucide="lock"></i> Padrão</button>'
+      : t.is_active ? '<button class="btn btn-ghost btn-sm" data-emp-trial="' + esc(t.id) + '">'
+      + '<i data-lucide="clock"></i> +15 dias trial</button>'
+      : '<button class="btn btn-ghost btn-sm" data-emp-activate="' + esc(t.id) + '">'
+      + '<i data-lucide="unlock"></i> Reativar</button>') + '</button>'
+      + '<button class="btn btn-ghost btn-sm danger" data-emp-del="' + esc(t.id) + '">'
+      + '<i data-lucide="trash-2"></i> Desativar</button>'
+      + '</div>'
+      + '</div>';
   });
-  if (!rows) rows = '<tr><td colspan="5" class="hint">Nenhuma empresa cadastrada.</td></tr>';
+  if (!cards) cards = '<p class="hint" style="text-align:center">Nenhuma empresa cadastrada.</p>';
 
   return '<div class="admin-head"><div><h2>Empresas cadastradas</h2>'
     + '<p>Gerencie quais empresas estão ativas no aplicativo</p></div>'
-    + '<button class="btn btn-solid btn-sm" id="emp-add"><i data-lucide="plus"></i>Nova empresa</button></div>'
-    + '<div class="tbl-wrap tbl-scroll"><table class="tbl"><thead><tr>'
-    + '<th>Empresa</th><th>Slogan</th><th>Status</th><th>Padrão</th><th></th></tr></thead><tbody>'
-    + rows + '</tbody></table></div>'
+    + '<button class="btn btn-solid btn-sm" id="emp-add"><i data-lucide="plus"></i> Nova empresa</button></div>'
+    + '<div class="emp-grid">' + cards + '</div>'
     + '<div class="panel" id="emp-form-panel" style="display:none;margin-top:24px">'
     + '<h3>Nova empresa</h3>'
     + '<div class="grid2">'
@@ -734,15 +772,87 @@ function wireAdmin() {
       toast(e.message || 'Não foi possível criar a empresa', false);
     }
   });
-  $$('[data-tenant-del]').forEach((b) => {
-    b.onclick = function () {
-      confirmModal('Desativar esta empresa?', 'Desativar', async function () {
+
+  /* editar empresa */
+  $$('[data-emp-edit]').forEach((b) => {
+    b.onclick = async function () {
+      const id = b.dataset.empEdit;
+      const t = (ADMIN.tenants || []).find((x) => x.id === id);
+      if (!t) return toast('Empresa não encontrada', false);
+      openModal('<h3>Editar empresa</h3>'
+        + '<div class="field"><label>Nome</label><input class="input" id="ed-name" value="' + esc(t.name) + '"></div>'
+        + '<div class="field"><label>Slogan</label><input class="input" id="ed-tag" value="' + esc(t.tagline || '') + '"></div>'
+        + '<div class="field"><label>Telefone</label><input class="input" id="ed-phone" value="' + esc(t.phone || '') + '"></div>'
+        + '<div class="field"><label>Endereço</label><input class="input" id="ed-addr" value="' + esc(t.address || '') + '"></div>'
+        + '<div class="modal-actions"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button>'
+        + '<button class="btn btn-accent btn-sm" id="ed-save">Salvar</button></div>');
+      $('#ed-save').onclick = async function () {
+        const btn2 = $('#ed-save');
+        const name = $('#ed-name').value.trim();
+        if (!name) return toast('Informe o nome', false);
+        btn2.disabled = true;
         try {
-          await Data.deactivateTenant(b.dataset.tenantDel);
+          const ctx2 = await requireSuperAdmin();
+          if (!ctx2) return;
+          const { error } = await ctx2.db.from('tenants').update({
+            name, tagline: $('#ed-tag').value.trim(),
+            phone: $('#ed-phone').value.trim(), address: $('#ed-addr').value.trim()
+          }).eq('id', id);
+          if (error) throw new Error(error.message || 'Erro ao salvar');
+          closeModal();
+          toast('Empresa atualizada');
+          await reloadTab();
+        } catch (e) {
+          btn2.disabled = false;
+          toast(e.message, false);
+        }
+      };
+    };
+  });
+
+  /* aumentar trial +15 dias */
+  $$('[data-emp-trial]').forEach((b) => {
+    b.onclick = async function () {
+      const id = b.dataset.empTrial;
+      confirmModal('Adicionar 15 dias de trial grátis para esta empresa?', 'Estender trial', async function () {
+        try {
+          const ctx2 = await requireSuperAdmin();
+          if (!ctx2) return;
+          const novo = new Date(Date.now() + 15 * 86400000).toISOString();
+          const { error } = await ctx2.db.from('tenants').update({ trial_ends_at: novo }).eq('id', id);
+          if (error) throw new Error(error.message || 'Erro ao estender trial');
+          toast('Trial estendido em 15 dias');
+          await reloadTab();
+        } catch (e) { toast(e.message, false); }
+      });
+    };
+  });
+
+  /* desativar empresa */
+  $$('[data-emp-del]').forEach((b) => {
+    b.onclick = function () {
+      confirmModal('Desativar esta empresa? Ela ficará bloqueada para clientes e gestores.', 'Desativar empresa', async function () {
+        try {
+          await Data.deactivateTenant(b.dataset.empDel);
           toast('Empresa desativada');
           await reloadTab();
         } catch (e) { toast(e.message, false); }
       });
+    };
+  });
+
+  /* reativar empresa */
+  $$('[data-emp-activate]').forEach((b) => {
+    b.onclick = async function () {
+      const id = b.dataset.empActivate;
+      try {
+        const ctx2 = await requireSuperAdmin();
+        if (!ctx2) return;
+        const { error } = await ctx2.db.from('tenants').update({ is_active: true }).eq('id', id);
+        if (error) throw new Error(error.message || 'Erro ao reativar');
+        toast('Empresa reativada');
+        await reloadTab();
+      } catch (e) { toast(e.message, false); }
     };
   });
 
