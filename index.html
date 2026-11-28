@@ -237,7 +237,9 @@
   <nav class="lp-nav">
     <a href="#como-funciona">Como funciona</a>
     <a href="#demonstracao">Demonstração</a>
-    <a class="btn btn-solid btn-sm" href="https://wa.me/5544988074466" target="_blank" rel="noopener">Teste grátis 15 dias</a>
+    <a class="btn btn-solid btn-sm" href="#/cadastro">
+      Teste grátis 15 dias <i data-lucide="arrow-right"></i>
+    </a>
   </nav>
 </header>
 
@@ -256,7 +258,7 @@
     </div>
 
     <div class="cta-row">
-      <a class="btn btn-accent" href="https://wa.me/5544988074466" target="_blank" rel="noopener">
+      <a class="btn btn-accent" href="#/cadastro">
         Teste grátis 15 dias <i data-lucide="arrow-right"></i>
       </a>
       <span class="lp-note"><i data-lucide="clock"></i> No ar em minutos, sem instalar nada</span>
@@ -668,7 +670,7 @@
   <div class="lp-cta">
     <h2>Pronto para encher a agenda?</h2>
     <p>15 dias grátis, sem cartão e sem instalar nada. É só chamar no WhatsApp.</p>
-    <a class="btn btn-accent" href="https://wa.me/5544988074466" target="_blank" rel="noopener">
+    <a class="btn btn-accent" href="#/cadastro">
       Teste grátis 15 dias <i data-lucide="arrow-right"></i>
     </a>
     <p class="lp-under">Fale com a gente: (44) 98807-4466</p>
@@ -783,6 +785,21 @@
       erro.textContent = e.message || 'Erro ao gerar pagamento';
     }
   };
+})();
+</script>
+<script>
+/* Links #/cadastro na landing abrem a tela de cadastro do app */
+(function(){
+  var h = location.hash || '';
+  if(/^#\/(cadastro|login|planos|checkout|pagamento|admin|booking|obrigado|home)$/.test(h)){
+    location.href = '/app.html' + h;
+  }
+  document.querySelectorAll('a[href^="#/"]').forEach(function(a){
+    a.onclick = function(e){
+      e.preventDefault();
+      location.href = '/app.html' + a.getAttribute('href');
+    };
+  });
 })();
 </script>
 </body>
