@@ -689,17 +689,29 @@
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script>if (window.lucide) lucide.createIcons();</script>
 <script>
-/* ══════════ checkout modal (landing) ══════════ */
+/* ══════════ checkout modal (landing) ══════════
+   Autossuficiente: não depende de config.js/app.js (a landing não os carrega). ══════════ */
 (function(){
-  const modal = $('#checkout-modal');
-  const btnFechar = $('#cm-fechar');
-  const corpo = $('#cm-ok');
-  const corpoForm = modal.querySelector('.checkout-modal-body');
-  const btnPagar = $('#cm-pagar');
-  const erro = $('#cm-erro');
-  const valorSpan = $('#cm-valor');
-  const planos = Array.from(modal.querySelectorAll('.cm-plano'));
-  let planoSel = 'mensal';
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.from(document.querySelectorAll(s)); };
+  function toast(msg){
+    var el = document.createElement('div');
+    el.textContent = msg;
+    el.style.cssText = 'position:fixed;inset:auto 20px 20px auto;z-index:1000;background:var(--ink,#1a1a1a);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.15);opacity:0;transition:opacity .2s;max-width:300px;';
+    document.body.appendChild(el);
+    requestAnimationFrame(function(){ el.style.opacity='1'; });
+    setTimeout(function(){ el.style.opacity='0'; setTimeout(function(){ el.remove(); }, 200); }, 2500);
+  }
+
+  var modal = $('#checkout-modal');
+  var btnFechar = $('#cm-fechar');
+  var corpo = $('#cm-ok');
+  var corpoForm = modal.querySelector('.checkout-modal-body');
+  var btnPagar = $('#cm-pagar');
+  var erro = $('#cm-erro');
+  var valorSpan = $('#cm-valor');
+  var planos = $$('.cm-plano');
+  var planoSel = 'mensal';
 
   function abrir(){ modal.classList.add('aberta'); }
   function fechar(){ modal.classList.remove('aberta'); corpo.style.display='none'; corpoForm.style.display=''; erro.textContent=''; btnPagar.disabled=false; btnPagar.textContent='Gerar pagamento Pix'; planoSel='mensal'; selecionarPlano(planos[0]); }
@@ -708,11 +720,11 @@
   modal.onclick = function(e){ if(e.target===modal) fechar(); };
 
   function selecionarPlano(el){
-    planos.forEach(p=>p.classList.remove('sel'));
+    planos.forEach(function(p){ p.classList.remove('sel'); });
     el.classList.add('sel');
     planoSel = el.dataset.plano;
-    const v = planoSel === 'anual' ? '350,00' : '35,00';
-    const rotulo = planoSel === 'anual' ? '/ano' : '/mês';
+    var v = planoSel === 'anual' ? '350,00' : '35,00';
+    var rotulo = planoSel === 'anual' ? '/ano' : '/mês';
     valorSpan.textContent = v;
     valorSpan.nextElementSibling.textContent = rotulo;
   }
@@ -722,12 +734,12 @@
   });
 
   /* botões da seção de preços abrem o modal já preselecionando o plano */
-  Array.from(document.querySelectorAll('.lp-btn[data-plano]')).forEach(function(b){
+  $$('.lp-btn[data-plano]').forEach(function(b){
     b.onclick = function(e){
       e.preventDefault();
-      const alvo = b.dataset.plano;
+      var alvo = b.dataset.plano;
       planos.forEach(function(p){
-        if(p.dataset.plano === alvo){ p.classList.add('sel'); planoSel = alvo; const v = alvo==='anual'?'350,00':'35,00'; const r = alvo==='anual'?'/ano':'/mês'; valorSpan.textContent=v; valorSpan.nextElementSibling.textContent=r; }
+        if(p.dataset.plano === alvo){ p.classList.add('sel'); planoSel = alvo; var v = alvo==='anual'?'350,00':'35,00'; var r = alvo==='anual'?'/ano':'/mês'; valorSpan.textContent=v; valorSpan.nextElementSibling.textContent=r; }
         else p.classList.remove('sel');
       });
       abrir();
@@ -735,31 +747,31 @@
   });
 
   btnPagar.onclick = async function(){
-    const nome = $('#cm-nome').value.trim();
-    const slug = $('#cm-slug').value.trim().toLowerCase();
-    const email = $('#cm-email').value.trim();
+    var nome = $('#cm-nome').value.trim();
+    var slug = $('#cm-slug').value.trim().toLowerCase();
+    var email = $('#cm-email').value.trim();
     if(!nome) return erro.textContent='Informe o nome da empresa';
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length<3) return erro.textContent='Endereço (slug) inválido (mín. 3 caracteres, letras, números e hífens)';
     if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro.textContent='Informe um e-mail válido';
     btnPagar.disabled=true; btnPagar.textContent='Gerando Pix…';
     try{
-      const r = await fetch('/api/checkout', {
+      var r = await fetch('/api/checkout', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({name:nome, slug, email, plano:planoSel})
+        body:JSON.stringify({name:nome, slug:slug, email:email, plano:planoSel})
       });
-      const d = await r.json().catch(()=>({}));
+      var d = await r.json().catch(()=>({}));
       if(!r.ok) throw new Error(d.error || 'Erro ao gerar pagamento');
       corpoForm.style.display='none';
       corpo.style.display='';
-      const qr = $('#cm-qr');
-      const pixTxt = $('#cm-pix');
+      var qr = $('#cm-qr');
+      var pixTxt = $('#cm-pix');
       qr.innerHTML = '';
       if(d.pagamento && d.pagamento.qrCodeLink){
-        const a = document.createElement('a');
+        var a = document.createElement('a');
         a.href = d.pagamento.qrCodeLink;
         a.target='_blank'; a.rel='noopener';
-        const img = document.createElement('img');
+        var img = document.createElement('img');
         img.src = d.pagamento.qrCode || '';
         img.alt='QR Pix'; img.style.width='150px'; img.style.display='block'; img.style.margin='0 auto';
         a.appendChild(img); qr.appendChild(a);
