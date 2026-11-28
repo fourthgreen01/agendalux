@@ -455,3 +455,45 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .emp-row .emp-val{color:var(--ink);font-weight:600;text-align:right}
 .emp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .emp-actions .btn{flex:1;min-width:110px;justify-content:center}
+
+/* ---------- planos ---------- */
+.planos-section{padding:70px 0 110px}
+.planos-head{text-align:center;margin-bottom:56px}
+.planos-head h2{font-family:var(--font-serif);font-size:clamp(32px,5vw,48px);margin-bottom:10px}
+.planos-head p{color:var(--muted);max-width:42em;margin:0 auto}
+.planos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;max-width:840px;margin:0 auto}
+.plano-card{border:1px solid var(--line);border-radius:16px;padding:32px 24px;background:var(--surface);display:flex;flex-direction:column;gap:18px;transition:transform .2s,border-color .2s}
+.plano-card:hover{border-color:var(--ink);transform:translateY(-4px)}
+.plano-card.destaque{border-color:var(--accent);box-shadow:0 20px 40px -12px color-mix(in srgb,var(--accent) 30%,transparent)}
+.plano-card .plano-nome{font-family:var(--font-serif);font-size:20px;font-weight:600}
+.plano-card .plano-preco{font-family:var(--font-serif);font-size:34px;font-weight:600}
+.plano-card .plano-preco span{font-size:16px;font-weight:400;color:var(--muted)}
+.plano-card .plano-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.plano-card .plano-economia{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ok);font-weight:600}
+.plano-card .plano-btn{margin-top:auto}
+
+/* ---------- checkout ---------- */
+.checkout-shell{max-width:720px;margin:0 auto;padding:64px 24px 120px}
+.checkout-head{text-align:center;margin-bottom:40px}
+.checkout-head h2{font-family:var(--font-serif);font-size:clamp(28px,5vw,40px);margin-bottom:8px}
+.checkout-progress{display:flex;gap:10px;justify-content:center;margin-top:26px}
+.checkout-step{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.checkout-step.on{background:var(--ink)}
+.checkout-form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px}
+.checkout-resumo{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:24px}
+.checkout-resumo h3{font-family:var(--font-serif);font-size:18px;margin-bottom:16px}
+.checkout-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.checkout-item:last-child{border-bottom:none}
+.checkout-item.total{font-weight:600;font-family:var(--font-serif);font-size:18px;color:var(--accent)}
+.pag-metodos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.pag-metodo{border:1px solid var(--line);border-radius:12px;padding:16px 12px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.pag-metodo:hover{border-color:var(--ink)}
+.pag-metodo.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.pag-metodo .pag-icone{font-size:24px;margin-bottom:8px}
+.pag-metodo .pag-nome{font-size:13px;font-weight:600}
+.pag-metodo .pag-sub{font-size:11px;color:var(--muted)}
+.plano-opt{border:2px solid var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;flex:1}
+.plano-opt:hover{border-color:var(--ink)}
+.plano-opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.plano-opt .plano-opt-nome{font-size:15px;font-weight:600}
+.plano-opt .plano-opt-preco{font-size:13px;color:var(--muted)}

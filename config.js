@@ -290,6 +290,18 @@ const Data = {
   async updateTenant(id, patch) {
     if (OFFLINE) return { ok: false, error: 'modo demonstração' };
     return API.req('/api/admin' + qs({ section: 'tenants', id: id }), { method: 'PATCH', body: patch });
+  },
+
+  /* ═════════ planos e pagamentos ═════════ */
+  async planos() {
+    return [
+      { id: 'mensal', nome: 'Mensal', valor: 3500, descricao: 'R$ 35,00/mês', dias: 30 },
+      { id: 'anual', nome: 'Anual', valor: 35000, descricao: 'R$ 350,00/ano (10 meses pagos)', dias: 365 }
+    ];
+  },
+  async criarPagamento(tenantId, plano, email, valor) {
+    if (OFFLINE) return { ok: false, error: 'modo demonstração' };
+    return API.post('/api/pagamentos?action=checkout', { tenantId, plano, email, valor });
   }
 };
 

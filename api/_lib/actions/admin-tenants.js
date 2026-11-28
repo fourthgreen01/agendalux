@@ -44,7 +44,7 @@ module.exports = handler(async (req, res) => {
       .order('created_at', { ascending: false });
     if (error) return fail(res, 500, 'Erro ao listar empresas');
     ok(res, { tenants: (data || []).map((t) => ({
-      id: t.id, slug: t.slug, name: t.name, tagline: t.tagline || '',
+      id: t.id, slug: t.slug, name: t.name, descricao: t.tagline || '',
       phone: t.phone || '', address: t.address || '',
       instagram: t.instagram || '', facebook: t.facebook || '',
       is_active: !!t.is_active, is_default: !!t.is_default,
@@ -65,7 +65,7 @@ module.exports = handler(async (req, res) => {
     const b = await readBody(req, 8000);
     const slug = clean(b.slug, 40).toLowerCase();
     const name = clean(b.name, 80);
-    const tagline = cleanMultiline(b.tagline, 120);
+    const tagline = cleanMultiline(b.descricao !== undefined ? b.descricao : b.tagline, 120);
     const phone = clean(b.phone, 24);
     const address = cleanMultiline(b.address, 180);
 
@@ -123,7 +123,7 @@ module.exports = handler(async (req, res) => {
       if (name.length < 2) return fail(res, 400, 'Nome muito curto');
       patch.name = name;
     }
-    if (b.tagline !== undefined) patch.tagline = cleanMultiline(b.tagline, 120);
+    if (b.descricao !== undefined) patch.tagline = cleanMultiline(b.descricao, 120);
     if (b.phone !== undefined) patch.phone = clean(b.phone, 24);
     if (b.address !== undefined) patch.address = cleanMultiline(b.address, 180);
     if (b.is_active !== undefined) patch.is_active = !!b.is_active;

@@ -440,13 +440,16 @@ async function adEmpresas() {
   const now = Date.now();
   let cards = '';
   (tenants || []).forEach((t) => {
-    const exp = t.trial_ends_at ? new Date(t.trial_ends_at).getTime() : null;
-    const dias = exp ? Math.max(0, Math.ceil((exp - now) / 86400000)) : 0;
-    const trialAtivo = exp && exp > now;
+    const exp = t.trial_ends_at || t.plano_ate;
+    const expDate = exp ? new Date(exp).getTime() : null;
+    const dias = expDate ? Math.max(0, Math.ceil((expDate - now) / 86400000)) : 0;
+    const ativo = expDate ? expDate > now : true;
+    const planoNome = t.plano === 'mensal' ? 'Mensal' : t.plano === 'anual' ? 'Anual' : 'Grátis';
+    const planoPill = t.plano === 'trial' ? '<span class="pill pay">Trial ' + dias + ' dia(s)</span>'
+      : t.plano === 'mensal' ? '<span class="pill ok">Mensal</span>'
+      : t.plano === 'anual' ? '<span class="pill ok">Anual</span>'
+      : '<span class="pill">Grátis</span>';
     const statusPill = t.is_active ? '<span class="pill ok">Ativa</span>' : '<span class="pill dgr">Desativada</span>';
-    const trialPill = !t.is_active ? '<span class="pill dgr">Bloqueada</span>'
-      : trialAtivo ? '<span class="pill pay">Trial ' + dias + ' dia(s)</span>'
-      : '<span class="pill dgr">Trial expirado</span>';
 
     cards += '<div class="emp-card" data-tenant-id="' + esc(t.id) + '">'
       + '<div class="emp-head">'
@@ -454,10 +457,12 @@ async function adEmpresas() {
       + '<div class="emp-name"><b>' + esc(t.name) + '</b></div>'
       + '<div class="emp-slug">' + esc(t.slug) + '</div>'
       + '</div>'
-      + '<div class="emp-status">' + statusPill + ' ' + trialPill + '</div>'
+      + '<div class="emp-status">' + statusPill + ' ' + planoPill + '</div>'
       + '</div>'
       + '<div class="emp-body">'
-      + '<div class="emp-row"><span class="emp-lbl">Slogan</span><span class="emp-val">' + esc(t.tagline || '—') + '</span></div>'
+      + '<div class="emp-row"><span class="emp-lbl">Plano</span><span class="emp-val">' + esc(planoNome) + '</span></div>'
+      + (ativo && expDate ? '<div class="emp-row"><span class="emp-lbl">Expira em</span><span class="emp-val">' + dias + ' dia(s)</span></div>' : '')
+      + '<div class="emp-row"><span class="emp-lbl">Descrição</span><span class="emp-val">' + esc(t.descricao || '—') + '</span></div>'
       + '<div class="emp-row"><span class="emp-lbl">Telefone</span><span class="emp-val">' + esc(t.phone || '—') + '</span></div>'
       + '<div class="emp-row"><span class="emp-lbl">Endereço</span><span class="emp-val">' + esc(t.address || '—') + '</span></div>'
       + '<div class="emp-row"><span class="emp-lbl">Padrão</span><span class="emp-val">' + (t.is_default ? 'Sim' : 'Não') + '</span></div>'
@@ -469,10 +474,10 @@ async function adEmpresas() {
       + '<i data-lucide="edit-3"></i> Editar</button>'
       + (t.is_default ? '<button class="btn btn-ghost btn-sm" disabled style="opacity:.5">'
       + '<i data-lucide="lock"></i> Padrão</button>'
-      : t.is_active ? '<button class="btn btn-ghost btn-sm" data-emp-trial="' + esc(t.id) + '">'
-      + '<i data-lucide="clock"></i> +15 dias trial</button>'
-      : '<button class="btn btn-ghost btn-sm" data-emp-activate="' + esc(t.id) + '">'
-      + '<i data-lucide="unlock"></i> Reativar</button>') + '</button>'
+      : !ativo ? '<button class="btn btn-ghost btn-sm" data-emp-activate="' + esc(t.id) + '">'
+      + '<i data-lucide="unlock"></i> Reativar</button>'
+      : '<button class="btn btn-ghost btn-sm" data-emp-plano="' + esc(t.id) + '">'
+      + '<i data-lucide="credit-card"></i> Assinar plano</button>') + '</button>'
       + '<button class="btn btn-ghost btn-sm danger" data-emp-del="' + esc(t.id) + '">'
       + '<i data-lucide="trash-2"></i> Desativar</button>'
       + '</div>'
@@ -491,7 +496,7 @@ async function adEmpresas() {
     + '<input class="input" id="emp-slug" placeholder="minha-empresa" spellcheck="false"></div>'
     + '<div class="field"><label>Nome da empresa</label><input class="input" id="emp-name" placeholder="Minha Empresa"></div>'
     + '</div>'
-    + '<div class="field"><label>Slogan (opcional)</label>'
+    + '<div class="field"><label>Descrição (opcional)</label>'
     + '<input class="input" id="emp-tag" placeholder="Breve descrição"></div>'
     + '<div class="field"><label>Telefone</label><input class="input" id="emp-phone" placeholder="(11) 90000-0000"></div>'
     + '<div class="field"><label>Endereço</label><input class="input" id="emp-addr" placeholder="Rua, número, bairro"></div>'
@@ -626,7 +631,7 @@ function adAparencia() {
 
     + '<div class="panel"><h3>Textos & contatos</h3><div class="grid2">'
     + '<div class="field"><label>Nome da empresa</label><input class="input" id="cf-name" value="' + esc(c.name) + '"></div>'
-    + '<div class="field"><label>Slogan</label><input class="input" id="cf-tag" value="' + esc(c.tagline) + '"></div>'
+    + '<div class="field"><label>Descrição</label><input class="input" id="cf-tag" value="' + esc(c.descricao) + '"></div>'
     + '<div class="field"><label>Telefone</label><input class="input" id="cf-phone" value="' + esc(c.phone) + '"></div>'
     + '<div class="field"><label>WhatsApp (só números, com DDI)</label>'
     + '<input class="input" id="cf-wa" inputmode="numeric" placeholder="5511987654321" value="' + esc(wa) + '">'
@@ -760,7 +765,7 @@ function wireAdmin() {
         if (!t) return toast('Empresa não encontrada', false);
         openModal('<h3>Editar empresa</h3>'
           + '<div class="field"><label>Nome</label><input class="input" id="ed-name" value="' + esc(t.name) + '"></div>'
-          + '<div class="field"><label>Slogan</label><input class="input" id="ed-tag" value="' + esc(t.tagline || '') + '"></div>'
+          + '<div class="field"><label>Descrição</label><input class="input" id="ed-tag" value="' + esc(t.descricao || '') + '"></div>'
           + '<div class="field"><label>Telefone</label><input class="input" id="ed-phone" value="' + esc(t.phone || '') + '"></div>'
           + '<div class="field"><label>Endereço</label><input class="input" id="ed-addr" value="' + esc(t.address || '') + '"></div>'
           + '<div class="modal-actions"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button>'
@@ -773,7 +778,7 @@ function wireAdmin() {
           try {
             if (!(await requireSuperAdmin())) return;
             const { error } = await Data.updateTenant(id, {
-              name, tagline: $('#ed-tag').value.trim(),
+              name, descricao: $('#ed-tag').value.trim(),
               phone: $('#ed-phone').value.trim(), address: $('#ed-addr').value.trim()
             });
             if (error) throw new Error(error.message || 'Erro ao salvar');
@@ -824,6 +829,71 @@ function wireAdmin() {
           toast('Empresa reativada');
           await reloadTab();
         } catch (e) { toast(e.message, false); }
+      }
+
+      /* assinar plano */
+      if (btn.dataset.empPlano) {
+        const t = (ADMIN.tenants || []).find((x) => x.id === id);
+        if (!t) return toast('Empresa não encontrada', false);
+        openModal('<h3>Assinar plano</h3>'
+          + '<p class="msub">Escolha o plano para <b>' + esc(t.name) + '</b></p>'
+          + '<div class="plano-opts">'
+          + '<button class="btn btn-ghost btn-sm plano-opt" data-plano="mensal">'
+          + '<span><b>Mensal</b><small>R$ 35,00 / mês</small></span></button>'
+          + '<button class="btn btn-ghost btn-sm plano-opt" data-plano="anual">'
+          + '<span><b>Anual</b><small>R$ 350,00 / ano (economize R$ 70)</small></span></button>'
+          + '</div>'
+          + '<div class="field" style="margin-top:16px"><label>E-mail para cobrança</label>'
+          + '<input class="input" id="chk-email" type="email" placeholder="seu@email.com"></div>'
+          + '<div class="modal-actions"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button>'
+          + '<button class="btn btn-accent btn-sm" id="chk-assinar">Assinar <i data-lucide="credit-card"></i></button></div>');
+        let planoSel = 'mensal';
+        $$('.plano-opt').forEach((b) => {
+          b.onclick = function () {
+            planoSel = b.dataset.plano;
+            $$('.plano-opt').forEach((x) => x.classList.toggle('sel', x === b));
+          };
+        });
+        $('#chk-assinar').onclick = async function () {
+          const btn2 = $('#chk-assinar');
+          const email = $('#chk-email').value.trim();
+          if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Informe um e-mail válido', false);
+          btn2.disabled = true;
+          try {
+            if (!(await requireSuperAdmin())) return;
+            const p = planoSel === 'anual' ? 35000 : 3500;
+            const r = await Data.criarPagamento(id, planoSel, email, p);
+            if (r.error) throw new Error(r.error);
+            closeModal();
+            const pag = r.pagamento || {};
+            openModal('<h3>Pagamento gerado</h3>'
+              + '<p class="msub">Pague via Pix para ativar o plano ' + (planoSel === 'anual' ? 'anual' : 'mensal') + '</p>'
+              + '<div style="text-align:center;margin:16px 0">'
+              + (pag.qrCodeLink ? '<a href="' + pag.qrCodeLink + '" target="_blank" rel="noopener">'
+              + '<img src="' + (pag.qrCode || '') + '" alt="QR Pix" style="width:200px"></a>' : '<p>QR code não disponível</p>')
+              + '</div>'
+              + '<div class="field"><label>Valor</span><span class="emp-val">R$ ' + (p / 100).toFixed(2) + '</span></div>'
+              + '<div class="modal-actions"><button class="btn btn-accent btn-sm" id="chk-confirmar">Confirmar pagamento</button>'
+              + '<button class="btn btn-ghost btn-sm" data-close>Fechar</button></div>');
+            $('#chk-confirmar').onclick = async function () {
+              try {
+                const { error } = await Data.updateTenant(id, {
+                  plano: planoSel,
+                  plano_ate: new Date(Date.now() + (planoSel === 'anual' ? 365 : 30) * 86400000).toISOString(),
+                  is_active: true
+                });
+                if (error) throw new Error(error.message || 'Erro ao ativar plano');
+                closeModal();
+                toast('Plano ativado com sucesso!');
+                await reloadTab();
+              } catch (e) { toast(e.message, false); }
+            };
+          } catch (e) {
+            btn2.disabled = false;
+            toast(e.message, false);
+          }
+        };
+        refreshIcons();
       }
     };
   }

@@ -17,7 +17,7 @@ async function route() {
   const map = {
     '#/home': renderHome, '#/booking': renderBooking, '#/obrigado': renderThanks,
     '#/admin': renderAdmin, '#/login': renderLogin, '#/cadastro': renderRegister,
-    '#/pagamento': renderTrialExpired
+    '#/pagamento': renderTrialExpired, '#/planos': renderPlanos, '#/checkout': renderCheckout
   };
   const fn = map[h] || renderHome;
   const me = session();
@@ -613,6 +613,146 @@ function renderRegister() {
       go('#/admin');
     } catch (e) {
       btn.disabled = false; btn.textContent = 'Criar minha conta';
+      toast(e.message, false);
+    }
+  };
+}
+
+/* ═════════ PLANOS (landing) ═════════ */
+async function renderPlanos() {
+  const planos = await Data.planos().catch(() => []);
+  let cards = '';
+  planos.forEach((p) => {
+    const destaque = p.id === 'anual';
+    cards += '<div class="plano-card' + (destaque ? ' destaque' : '') + '">'
+      + '<div class="plano-nome">' + esc(p.nome) + '</div>'
+      + (destaque ? '<div class="plano-economia">Mais escolhido</div>' : '')
+      + '<div class="plano-preco">R$ ' + (p.valor / 100).toFixed(2) + '<span>/' + (p.id === 'mensal' ? 'mês' : 'ano') + '</span></div>'
+      + '<div class="plano-desc">' + esc(p.descricao) + '</div>'
+      + '<button class="btn btn-accent btn-sm plano-btn" data-plano="' + p.id + '">Escolher</button>'
+      + '</div>';
+  });
+  $('#app').innerHTML =
+    '<div class="wordmark">' + esc((CONFIG.company.name || 'Agende Já').split(' ')[0]) + '</div>'
+    + '<div class="planos-section">'
+    + '<div class="container">'
+    + '<div class="planos-head"><h2>Escolha seu plano</h2>'
+    + '<p>Comece grátis por 15 dias ou assine um plano para continuar usando o aplicativo.</p></div>'
+    + '<div class="planos-grid">' + cards + '</div>'
+    + '<div style="text-align:center;margin-top:30px">'
+    + '<button class="btn btn-ghost btn-sm" id="planos-cadastro">Criar minha empresa <i data-lucide="arrow-right"></i></button>'
+    + '</div></div></div>';
+  refreshIcons();
+  $$('.plano-btn').forEach((b) => {
+    b.onclick = function () {
+      const plano = b.dataset.plano;
+      const p = planos.find((x) => x.id === plano);
+      sessionStorage.setItem('al.plano', plano);
+      sessionStorage.setItem('al.planoValor', p.valor);
+      go('#/checkout');
+    };
+  });
+  $('#planos-cadastro').onclick = function () { go('#/cadastro'); };
+}
+
+/* ═════════ CHECKOUT ═════════ */
+async function renderCheckout() {
+  const plano = sessionStorage.getItem('al.plano') || 'mensal';
+  const valor = Number(sessionStorage.getItem('al.planoValor') || (plano === 'anual' ? 35000 : 3500));
+  const nome = plano === 'anual' ? 'Plano Anual' : 'Plano Mensal';
+  const desc = plano === 'anual' ? 'R$ 350,00 por ano' : 'R$ 35,00 por mês';
+
+  $('#app').innerHTML =
+    '<div class="wordmark">' + esc((CONFIG.company.name || 'Agende Já').split(' ')[0]) + '</div>'
+    + '<div class="checkout-shell">'
+    + '<div class="checkout-head">'
+    + '<h2>Finalize sua inscrição</h2>'
+    + '<div class="checkout-progress">'
+    + '<div class="checkout-step on"></div>'
+    + '<div class="checkout-step"></div>'
+    + '<div class="checkout-step"></div>'
+    + '</div></div>'
+    + '<div class="checkout-form">'
+    + '<div class="field"><label>Nome completo</label>'
+    + '<input class="input" id="ck-name" placeholder="Seu nome"></div>'
+    + '<div class="field"><label>CPF</label>'
+    + '<input class="input" id="ck-cpf" placeholder="000.000.000-00"></div>'
+    + '<div class="field"><label>E-mail</label>'
+    + '<input class="input" id="ck-email" type="email" placeholder="seu@email.com"></div>'
+    + '<div class="field"><label>Escolha como pagar</label>'
+    + '<div class="pag-metodos">'
+    + '<button class="pag-metodo sel" data-metodo="pix">'
+    + '<span class="pag-icone">📱</span><div class="pag-nome">Pix</span><div class="pag-sub">Pague agora</span></button>'
+    + '<button class="pag-metodo" data-metodo="card">'
+    + '<span class="pag-icone">💳</span><div class="pag-nome">Cartão</span><div class="pag-sub">Em breve</span></button>'
+    + '<button class="pag-metodo" data-metodo="boleto">'
+    + '<span class="pag-icone">🧾</span><div class="pag-nome">Boleto</span><div class="pag-sub">Em breve</span></button>'
+    + '</div></div>'
+    + '<button class="btn btn-accent" style="width:100%" id="ck-pagar">Pagar R$ ' + (valor / 100).toFixed(2) + ' <i data-lucide="arrow-right"></i></button>'
+    + '</div>'
+    + '<div class="checkout-resumo">'
+    + '<h3>Resumo</h3>'
+    + '<div class="checkout-item"><span>' + nome + '</span><span>R$ ' + (valor / 100).toFixed(2) + '</span></div>'
+    + '<div class="checkout-item total"><span>Total</span><span>R$ ' + (valor / 100).toFixed(2) + '</span></div>'
+    + '</div>'
+    + '</div>'
+    + '</div>';
+  refreshIcons();
+
+  let metodo = 'pix';
+  $$('.pag-metodo').forEach((b) => {
+    b.onclick = function () {
+      metodo = b.dataset.metodo;
+      $$('.pag-metodo').forEach((x) => x.classList.remove('sel'));
+      b.classList.add('sel');
+      if (metodo !== 'pix') {
+        toast('Método ' + metodo + ' disponível em breve', false);
+      }
+    };
+  });
+
+  $('#ck-pagar').onclick = async function () {
+    const btn = $('#ck-pagar');
+    const name = $('#ck-name').value.trim();
+    const email = $('#ck-email').value.trim();
+    if (!name) return toast('Informe seu nome', false);
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Informe um e-mail válido', false);
+    if (metodo !== 'pix') return toast('Método em breve', false);
+    btn.disabled = true; btn.textContent = 'Gerando Pix…';
+    try {
+      /* Pega o tenant do usuário logado */
+      const me = session();
+      if (!me) return go('#/login');
+      const r = await Data.criarPagamento(me.tenantId || '', plano, email, valor);
+      if (r.error) throw new Error(r.error);
+      const pag = r.pagamento || {};
+      $('#app').innerHTML =
+        '<div class="checkout-shell">'
+        + '<div class="checkout-head"><h2>Pagamento Pix</h2></div>'
+        + '<div class="checkout-form" style="text-align:center">'
+        + (pag.qrCodeLink ? '<a href="' + pag.qrCodeLink + '" target="_blank" rel="noopener">'
+        + '<img src="' + (pag.qrCode || '') + '" alt="QR Pix" style="width:220px;margin:20px 0"></a>' : '<p>QR code não disponível</p>')
+        + '<div class="checkout-item"><span>Valor</span><span>R$ ' + (valor / 100).toFixed(2) + '</span></div>'
+        + '<div class="checkout-item total"><span>Total</span><span>R$ ' + (valor / 100).toFixed(2) + '</span></div>'
+        + '<p class="hint">Após o pagamento, seu plano será ativado automaticamente.</p>'
+        + '<div class="modal-actions" style="justify-content:center">'
+        + '<button class="btn btn-accent" id="ck-confirmado">Já paguei <i data-lucide="check"></i></button>'
+        + '</div></div></div>';
+      refreshIcons();
+      $('#ck-confirmado').onclick = async function () {
+        try {
+          const { error } = await Data.updateTenant(me.tenantId || '', {
+            plano: plano,
+            plano_ate: new Date(Date.now() + (plano === 'anual' ? 365 : 30) * 86400000).toISOString(),
+            is_active: true
+          });
+          if (error) throw new Error(error.message || 'Erro ao ativar');
+          toast('Plano ativado!');
+          go('#/admin');
+        } catch (e) { toast(e.message, false); }
+      };
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Pagar R$ ' + (valor / 100).toFixed(2);
       toast(e.message, false);
     }
   };

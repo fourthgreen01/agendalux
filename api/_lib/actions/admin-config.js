@@ -88,6 +88,7 @@ async function putConfig(req, res) {
     patch.name = name;
   }
   if (b.tagline !== undefined) patch.tagline = cleanMultiline(b.tagline, 120);
+  if (b.descricao !== undefined) patch.tagline = cleanMultiline(b.descricao, 120);
   if (b.phone !== undefined) patch.phone = clean(b.phone, 24);
   if (b.whatsapp !== undefined) patch.whatsapp_e164 = String(b.whatsapp).replace(/\D/g, '').slice(0, 15);
   if (b.address !== undefined) patch.address = cleanMultiline(b.address, 180);
