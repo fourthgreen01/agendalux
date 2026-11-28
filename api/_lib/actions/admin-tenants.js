@@ -102,10 +102,10 @@ module.exports = handler(async (req, res) => {
       return fail(res, 500, 'Não foi possível criar a empresa');
     }
 
-    await audit(db, {
+    try { await audit(db, {
       tenantId: created.id, userId: ctx.user.id, action: 'tenant.create', entity: 'tenant',
       entityId: created.id, meta: { slug, name }, ip: clientIp(req)
-    });
+    }); } catch (e) { console.error('[audit create]', e.message); }
 
     ok(res, { ok: true, tenant: { id: created.id, slug: created.slug, name: created.name, is_active: created.is_active } });
     return;
@@ -133,7 +133,7 @@ module.exports = handler(async (req, res) => {
 
     const { error } = await db.from('tenants').update(patch).eq('id', id);
     if (error) return fail(res, 500, 'Não foi possível atualizar');
-    await logAction(ctx, req, 'tenant.patch', 'tenant', id, { fields: Object.keys(patch).join(',') });
+    try { await logAction(ctx, req, 'tenant.patch', 'tenant', id, { fields: Object.keys(patch).join(',') }); } catch (e) { console.error('[audit patch]', e.message); }
     ok(res, { ok: true });
     return;
   }
@@ -153,10 +153,10 @@ module.exports = handler(async (req, res) => {
       .update({ is_active: false }).eq('id', id);
     if (error) return fail(res, 500, 'Não foi possível desativar a empresa');
 
-    await audit(db, {
+    try { await audit(db, {
       tenantId: id, userId: ctx.user.id, action: 'tenant.deactivate', entity: 'tenant',
       entityId: id, meta: { slug: current.slug, name: current.name }, ip: clientIp(req)
-    });
+    }); } catch (e) { console.error('[audit deactivate]', e.message); }
 
     ok(res, { ok: true, message: 'Empresa desativada' });
     return;
