@@ -111,6 +111,33 @@ module.exports = handler(async (req, res) => {
     return;
   }
 
+  /* ─────── PATCH: atualizar campos específicos da empresa ─────── */
+  if (method === 'PATCH') {
+    if (!methodGuard(res, req, ['PATCH'])) return;
+    const id = (req.query && req.query.id) || '';
+    if (!/^[0-9a-f-]{10,64}$/i.test(id)) return fail(res, 400, 'Identificador invalido');
+    const b = await readBody(req, 8000);
+    const patch = {};
+    if (b.name !== undefined) {
+      const name = clean(b.name, 80);
+      if (name.length < 2) return fail(res, 400, 'Nome muito curto');
+      patch.name = name;
+    }
+    if (b.tagline !== undefined) patch.tagline = cleanMultiline(b.tagline, 120);
+    if (b.phone !== undefined) patch.phone = clean(b.phone, 24);
+    if (b.address !== undefined) patch.address = cleanMultiline(b.address, 180);
+    if (b.is_active !== undefined) patch.is_active = !!b.is_active;
+    if (b.trial_ends_at !== undefined) patch.trial_ends_at = b.trial_ends_at || null;
+
+    if (!Object.keys(patch).length) return fail(res, 400, 'Nada para atualizar');
+
+    const { error } = await db.from('tenants').update(patch).eq('id', id);
+    if (error) return fail(res, 500, 'Não foi possível atualizar');
+    await logAction(ctx, req, 'tenant.patch', 'tenant', id, { fields: Object.keys(patch).join(',') });
+    ok(res, { ok: true });
+    return;
+  }
+
   if (method === 'DELETE') {
     if (!methodGuard(res, req, ['DELETE'])) return;
     const id = (req.query && req.query.id) || '';

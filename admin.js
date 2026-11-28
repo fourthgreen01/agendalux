@@ -745,7 +745,89 @@ function wireAdmin() {
     paintAdmin(); refreshIcons();
   });
 
-  /* empresas (super-admin) */
+  /* empresas (super-admin) — event delegation (sobrevive a recriacao do DOM) */
+  const adMain = $('#ad-main');
+  if (adMain) {
+    adMain.onclick = async function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-emp-edit],[data-emp-trial],[data-emp-del],[data-emp-activate]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      const id = btn.dataset.empEdit || btn.dataset.empTrial || btn.dataset.empDel || btn.dataset.empActivate;
+
+      /* editar empresa */
+      if (btn.dataset.empEdit) {
+        const t = (ADMIN.tenants || []).find((x) => x.id === id);
+        if (!t) return toast('Empresa não encontrada', false);
+        openModal('<h3>Editar empresa</h3>'
+          + '<div class="field"><label>Nome</label><input class="input" id="ed-name" value="' + esc(t.name) + '"></div>'
+          + '<div class="field"><label>Slogan</label><input class="input" id="ed-tag" value="' + esc(t.tagline || '') + '"></div>'
+          + '<div class="field"><label>Telefone</label><input class="input" id="ed-phone" value="' + esc(t.phone || '') + '"></div>'
+          + '<div class="field"><label>Endereço</label><input class="input" id="ed-addr" value="' + esc(t.address || '') + '"></div>'
+          + '<div class="modal-actions"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button>'
+          + '<button class="btn btn-accent btn-sm" id="ed-save">Salvar</button></div>');
+        $('#ed-save').onclick = async function () {
+          const btn2 = $('#ed-save');
+          const name = $('#ed-name').value.trim();
+          if (!name) return toast('Informe o nome', false);
+          btn2.disabled = true;
+          try {
+            if (!(await requireSuperAdmin())) return;
+            const { error } = await Data.updateTenant(id, {
+              name, tagline: $('#ed-tag').value.trim(),
+              phone: $('#ed-phone').value.trim(), address: $('#ed-addr').value.trim()
+            });
+            if (error) throw new Error(error.message || 'Erro ao salvar');
+            closeModal();
+            toast('Empresa atualizada');
+            await reloadTab();
+          } catch (e) {
+            btn2.disabled = false;
+            toast(e.message, false);
+          }
+        };
+        return;
+      }
+
+      /* aumentar trial +15 dias */
+      if (btn.dataset.empTrial) {
+        confirmModal('Adicionar 15 dias de trial gratis para esta empresa?', 'Estender trial', async function () {
+          try {
+            if (!(await requireSuperAdmin())) return;
+            const novo = new Date(Date.now() + 15 * 86400000).toISOString();
+            const { error } = await Data.updateTenant(id, { trial_ends_at: novo });
+            if (error) throw new Error(error.message || 'Erro ao estender trial');
+            toast('Trial estendido em 15 dias');
+            await reloadTab();
+          } catch (e) { toast(e.message, false); }
+        });
+        return;
+      }
+
+      /* desativar empresa */
+      if (btn.dataset.empDel) {
+        confirmModal('Desativar esta empresa? Ela ficara bloqueada para clientes e gestores.', 'Desativar empresa', async function () {
+          try {
+            await Data.deactivateTenant(id);
+            toast('Empresa desativada');
+            await reloadTab();
+          } catch (e) { toast(e.message, false); }
+        });
+        return;
+      }
+
+      /* reativar empresa */
+      if (btn.dataset.empActivate) {
+        try {
+          if (!(await requireSuperAdmin())) return;
+          const { error } = await Data.updateTenant(id, { is_active: true });
+          if (error) throw new Error(error.message || 'Erro ao reativar');
+          toast('Empresa reativada');
+          await reloadTab();
+        } catch (e) { toast(e.message, false); }
+      }
+    };
+  }
+
   T('#emp-add', function () {
     const p = $('#emp-form-panel');
     if (p) p.style.display = p.style.display === 'none' ? 'block' : 'none';
@@ -758,7 +840,7 @@ function wireAdmin() {
     const btn = $('#emp-save');
     const slug = String($('#emp-slug').value || '').trim().toLowerCase();
     const name = $('#emp-name').value.trim();
-    if (!slugOkFront(slug)) return toast('Endereço inválido: use letras minúsculas, números e hífen (3 a 40)', false);
+    if (!slugOkFront(slug)) return toast('Endereco invalido: use letras minusculas, numeros e hifen (3 a 40)', false);
     if (name.length < 2) return toast('Informe o nome da empresa', false);
     btn.disabled = true;
     try {
@@ -771,89 +853,6 @@ function wireAdmin() {
       btn.disabled = false;
       toast(e.message || 'Não foi possível criar a empresa', false);
     }
-  });
-
-  /* editar empresa */
-  $$('[data-emp-edit]').forEach((b) => {
-    b.onclick = async function () {
-      const id = b.dataset.empEdit;
-      const t = (ADMIN.tenants || []).find((x) => x.id === id);
-      if (!t) return toast('Empresa não encontrada', false);
-      openModal('<h3>Editar empresa</h3>'
-        + '<div class="field"><label>Nome</label><input class="input" id="ed-name" value="' + esc(t.name) + '"></div>'
-        + '<div class="field"><label>Slogan</label><input class="input" id="ed-tag" value="' + esc(t.tagline || '') + '"></div>'
-        + '<div class="field"><label>Telefone</label><input class="input" id="ed-phone" value="' + esc(t.phone || '') + '"></div>'
-        + '<div class="field"><label>Endereço</label><input class="input" id="ed-addr" value="' + esc(t.address || '') + '"></div>'
-        + '<div class="modal-actions"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button>'
-        + '<button class="btn btn-accent btn-sm" id="ed-save">Salvar</button></div>');
-      $('#ed-save').onclick = async function () {
-        const btn2 = $('#ed-save');
-        const name = $('#ed-name').value.trim();
-        if (!name) return toast('Informe o nome', false);
-        btn2.disabled = true;
-        try {
-          const ctx2 = await requireSuperAdmin();
-          if (!ctx2) return;
-          const { error } = await ctx2.db.from('tenants').update({
-            name, tagline: $('#ed-tag').value.trim(),
-            phone: $('#ed-phone').value.trim(), address: $('#ed-addr').value.trim()
-          }).eq('id', id);
-          if (error) throw new Error(error.message || 'Erro ao salvar');
-          closeModal();
-          toast('Empresa atualizada');
-          await reloadTab();
-        } catch (e) {
-          btn2.disabled = false;
-          toast(e.message, false);
-        }
-      };
-    };
-  });
-
-  /* aumentar trial +15 dias */
-  $$('[data-emp-trial]').forEach((b) => {
-    b.onclick = async function () {
-      const id = b.dataset.empTrial;
-      confirmModal('Adicionar 15 dias de trial grátis para esta empresa?', 'Estender trial', async function () {
-        try {
-          const ctx2 = await requireSuperAdmin();
-          if (!ctx2) return;
-          const novo = new Date(Date.now() + 15 * 86400000).toISOString();
-          const { error } = await ctx2.db.from('tenants').update({ trial_ends_at: novo }).eq('id', id);
-          if (error) throw new Error(error.message || 'Erro ao estender trial');
-          toast('Trial estendido em 15 dias');
-          await reloadTab();
-        } catch (e) { toast(e.message, false); }
-      });
-    };
-  });
-
-  /* desativar empresa */
-  $$('[data-emp-del]').forEach((b) => {
-    b.onclick = function () {
-      confirmModal('Desativar esta empresa? Ela ficará bloqueada para clientes e gestores.', 'Desativar empresa', async function () {
-        try {
-          await Data.deactivateTenant(b.dataset.empDel);
-          toast('Empresa desativada');
-          await reloadTab();
-        } catch (e) { toast(e.message, false); }
-      });
-    };
-  });
-
-  /* reativar empresa */
-  $$('[data-emp-activate]').forEach((b) => {
-    b.onclick = async function () {
-      const id = b.dataset.empActivate;
-      try {
-        const ctx2 = await requireSuperAdmin();
-        if (!ctx2) return;
-        const { error } = await ctx2.db.from('tenants').update({ is_active: true }).eq('id', id);
-        if (error) throw new Error(error.message || 'Erro ao reativar');
-        toast('Empresa reativada');
-        await reloadTab();
-      } catch (e) { toast(e.message, false); }
-    };
   });
 
   /* aparência */

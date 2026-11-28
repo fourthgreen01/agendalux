@@ -286,6 +286,10 @@ const Data = {
   async deactivateTenant(id) {
     if (OFFLINE) return { ok: false, error: 'modo demonstração' };
     return API.del('/api/admin' + qs({ section: 'tenants', id: id }));
+  },
+  async updateTenant(id, patch) {
+    if (OFFLINE) return { ok: false, error: 'modo demonstração' };
+    return API.req('/api/admin' + qs({ section: 'tenants', id: id }), { method: 'PATCH', body: patch });
   }
 };
 
