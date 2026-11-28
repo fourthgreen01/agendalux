@@ -155,6 +155,71 @@
   .lp-steps{grid-template-columns:1fr}
   .lp-hero{padding-top:26px}
 }
+
+/* ══════════ preços ══════════ */
+.lp-precos{padding:70px 0 40px}
+.lp-precos .page-head{text-align:center;margin-bottom:50px}
+.lp-precos h2{font-family:var(--font-serif);font-weight:500;font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+.lp-precos p{color:var(--muted);max-width:34em;margin:0 auto 6px}
+.lp-precos .sub{color:var(--accent);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:6px;display:block}
+.lp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:30px;max-width:800px;margin:0 auto}
+.lp-plano{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:34px 26px;text-align:center;display:flex;flex-direction:column;position:relative}
+.lp-plano.destaque{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.lp-plano .lp-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:14px;display:block}
+.lp-plano.destaque .lp-tag{color:var(--accent)}
+.lp-plano .lp-posicao{position:absolute;top:14px;right:16px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 10px;border-radius:999px}
+.lp-plano h3{font-family:var(--font-serif);font-size:24px;font-weight:500;margin:0 0 10px}
+.lp-plano .lp-preco{font-family:var(--font-serif);font-size:42px;font-weight:700;line-height:1;color:var(--ink);margin:0 0 4px}
+.lp-plano .lp-preco small{font-size:16px;font-weight:400;color:var(--muted)}
+.lp-plano .lp-por{font-size:13px;color:var(--muted);margin-bottom:18px}
+.lp-plano ul{list-style:none;padding:0;margin:0 0 24px;text-align:left}
+.lp-plano ul li{font-size:13.5px;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--line)}
+.lp-plano ul li:last-child{border-bottom:none}
+.lp-plano ul li b{color:var(--accent);font-weight:700}
+.lp-plano .lp-btn{width:100%;background:var(--ink);color:var(--bg);border:none;border-radius:10px;padding:14px;font-family:var(--font-serif);font-size:15px;font-weight:600;letter-spacing:.02em;cursor:pointer;margin-top:auto}
+.lp-plano .lp-btn:hover{opacity:.9}
+.lp-plano.destaque .lp-btn{background:var(--accent);color:#fff}
+
+@media(max-width:700px){
+  .lp-grid{grid-template-columns:1fr}
+}
+
+/* ══════════ checkout modal (landing) ══════════ */
+#checkout-modal{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#checkout-modal.aberta{display:flex;align-items:center;justify-content:center}
+.checkout-modal-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;width:min(460px,92vw);max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px -12px rgba(29,26,22,.35);animation:cmSubir .32s ease}
+@keyframes cmSubir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.checkout-modal-head{display:flex;align-items:center;gap:12px;padding:24px 24px 10px;border-bottom:1px solid var(--line)}
+.checkout-modal-head img{width:40px;height:40px;border-radius:10px}
+.checkout-modal-head .cm-brand{font-family:var(--font-serif);font-size:18px;font-weight:600;color:var(--ink)}
+.checkout-modal-head .cm-brand b{color:var(--accent)}
+.checkout-modal-close{margin-left:auto;background:transparent;border:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:0}
+.checkout-modal-body{padding:24px}
+.checkout-modal-body h3{font-family:var(--font-serif);font-size:20px;font-weight:500;margin:0 0 8px}
+.checkout-modal-body p{font-size:13px;color:var(--muted);margin:0 0 22px}
+.cm-field{margin-bottom:16px}
+.cm-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.cm-field input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink);box-sizing:border-box}
+.cm-field input:focus{outline:none;border-color:var(--accent)}
+.cm-planos{display:flex;gap:10px;margin-bottom:22px}
+.cm-plano{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer}
+.cm-plano.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.cm-plano .cm-pnome{font-family:var(--font-serif);font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.cm-plano .cm-pval{font-size:12px;color:var(--muted)}
+.cm-plano.sel .cm-pval{color:var(--accent);font-weight:700}
+.cm-valor{font-family:var(--font-serif);font-size:26px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.cm-valor small{font-size:14px;font-weight:400;color:var(--muted)}
+.cm-pagar{width:100%;background:var(--ink);color:var(--bg);border:none;border-radius:10px;padding:15px;font-family:var(--font-serif);font-size:15px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.cm-pagar:disabled{opacity:.6;cursor:not-allowed}
+.cm-pagar:hover:not(:disabled){opacity:.9}
+.cm-erro{font-size:12px;color:#b00020;margin-bottom:12px;min-height:1.4em}
+.cm-ok{text-align:center;padding:30px 20px}
+.cm-ok .cm-ok-ico{width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--ok) 12%,var(--surface));color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
+.cm-ok h3{font-family:var(--font-serif);font-size:20px;font-weight:500;color:var(--ink);margin:0 0 6px}
+.cm-ok p{font-size:13px;color:var(--muted);margin:0 0 20px}
+.cm-qr{margin:0 auto 16px;width:150px}
+.cm-pix{font-size:13px;color:var(--muted);line-height:1.5;word-break:break-all}
+
 </style>
 </head>
 
@@ -511,6 +576,93 @@
   </div>
 </section>
 
+<!-- ══════════ preços ══════════ -->
+<section class="container lp-precos" id="precos">
+  <div class="page-head">
+    <span class="sub">Planos</span>
+    <h2>Escolha o plano ideal para o seu negócio</h2>
+    <p>Teste grátis por 15 dias. Depois, assine mensal ou anual com pagamento automático via Pix.</p>
+  </div>
+  <div class="lp-grid">
+    <div class="lp-plano">
+      <span class="lp-tag">Mais popular</span>
+      <h3>Mensal</h3>
+      <div class="lp-preco">R$ 35<small>/mês</small></div>
+      <div class="lp-por">Cancelamento a qualquer momento</div>
+      <ul>
+        <li><b>Acesso completo</b> à página de agendamento</li>
+        <li><b>Certificado incluso</b> para seus clientes</li>
+        <li><b>Lembretes automáticos</b> no WhatsApp</li>
+        <li><b>Painel de gestão</b> de serviços e equipe</li>
+        <li><b>Suporte</b> por e-mail e WhatsApp</li>
+      </ul>
+      <button class="lp-btn" data-plano="mensal">Assinar mensal</button>
+    </div>
+    <div class="lp-plano destaque">
+      <span class="lp-posicao">Economia</span>
+      <span class="lp-tag">Plano anual</span>
+      <h3>Anual</h3>
+      <div class="lp-preco">R$ 350<small>/ano</small></div>
+      <div class="lp-por">10 meses pagos, 2 grátis (economize R$ 70)</div>
+      <ul>
+        <li><b>Acesso completo</b> à página de agendamento</li>
+        <li><b>Certificado incluso</b> para seus clientes</li>
+        <li><b>Lembretes automáticos</b> no WhatsApp</li>
+        <li><b>Painel de gestão</b> de serviços e equipe</li>
+        <li><b>Suporte prioritário</b> por e-mail e WhatsApp</li>
+      </ul>
+      <button class="lp-btn" data-plano="anual">Assinar anual</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ checkout modal (landing) ══════════ -->
+<div id="checkout-modal">
+  <div class="checkout-modal-box">
+    <div class="checkout-modal-head">
+      <img src="/logo-nova.png" alt="Logo" width="40" height="40">
+      <div class="cm-brand">Agende <b>Já</b></div>
+      <button class="checkout-modal-close" id="cm-fechar">&times;</button>
+    </div>
+    <div class="checkout-modal-body">
+      <h3>Assinar plano</h3>
+      <p>Preencha os dados da sua empresa para gerar o pagamento Pix.</p>
+      <div class="cm-erro" id="cm-erro"></div>
+      <div class="cm-field">
+        <label>Nome da empresa</label>
+        <input id="cm-nome" placeholder="Ex: Bella Hair">
+      </div>
+      <div class="cm-field">
+        <label>Endereço da página (slug)</label>
+        <input id="cm-slug" placeholder="minha-empresa">
+      </div>
+      <div class="cm-field">
+        <label>E-mail para cobrança</label>
+        <input id="cm-email" type="email" placeholder="seu@email.com">
+      </div>
+      <div class="cm-planos">
+        <div class="cm-plano sel" data-plano="mensal">
+          <div class="cm-pnome">Mensal</div>
+          <div class="cm-pval">R$ 35 / mês</div>
+        </div>
+        <div class="cm-plano" data-plano="anual">
+          <div class="cm-pnome">Anual</div>
+          <div class="cm-pval">R$ 350 / ano</div>
+        </div>
+      </div>
+      <div class="cm-valor">R$ <span id="cm-valor">35,00</span><small>/mês</small></div>
+      <button class="cm-pagar" id="cm-pagar">Gerar pagamento Pix</button>
+    </div>
+    <div class="cm-ok" id="cm-ok" style="display:none">
+      <div class="cm-ok-ico">✔</div>
+      <h3>Pagamento gerado!</h3>
+      <p>Pague via Pix para ativar seu plano automaticamente.</p>
+      <div class="cm-qr" id="cm-qr"></div>
+      <div class="cm-pix" id="cm-pix"></div>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════ CTA final ══════════ -->
 <section class="container">
   <div class="lp-cta">
@@ -536,5 +688,90 @@
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script>if (window.lucide) lucide.createIcons();</script>
+<script>
+/* ══════════ checkout modal (landing) ══════════ */
+(function(){
+  const modal = $('#checkout-modal');
+  const btnFechar = $('#cm-fechar');
+  const corpo = $('#cm-ok');
+  const corpoForm = modal.querySelector('.checkout-modal-body');
+  const btnPagar = $('#cm-pagar');
+  const erro = $('#cm-erro');
+  const valorSpan = $('#cm-valor');
+  const planos = Array.from(modal.querySelectorAll('.cm-plano'));
+  let planoSel = 'mensal';
+
+  function abrir(){ modal.classList.add('aberta'); }
+  function fechar(){ modal.classList.remove('aberta'); corpo.style.display='none'; corpoForm.style.display=''; erro.textContent=''; btnPagar.disabled=false; btnPagar.textContent='Gerar pagamento Pix'; planoSel='mensal'; selecionarPlano(planos[0]); }
+
+  btnFechar.onclick = fechar;
+  modal.onclick = function(e){ if(e.target===modal) fechar(); };
+
+  function selecionarPlano(el){
+    planos.forEach(p=>p.classList.remove('sel'));
+    el.classList.add('sel');
+    planoSel = el.dataset.plano;
+    const v = planoSel === 'anual' ? '350,00' : '35,00';
+    const rotulo = planoSel === 'anual' ? '/ano' : '/mês';
+    valorSpan.textContent = v;
+    valorSpan.nextElementSibling.textContent = rotulo;
+  }
+
+  planos.forEach(function(p){
+    p.onclick = function(){ selecionarPlano(p); };
+  });
+
+  /* botões da seção de preços abrem o modal já preselecionando o plano */
+  Array.from(document.querySelectorAll('.lp-btn[data-plano]')).forEach(function(b){
+    b.onclick = function(e){
+      e.preventDefault();
+      const alvo = b.dataset.plano;
+      planos.forEach(function(p){
+        if(p.dataset.plano === alvo){ p.classList.add('sel'); planoSel = alvo; const v = alvo==='anual'?'350,00':'35,00'; const r = alvo==='anual'?'/ano':'/mês'; valorSpan.textContent=v; valorSpan.nextElementSibling.textContent=r; }
+        else p.classList.remove('sel');
+      });
+      abrir();
+    };
+  });
+
+  btnPagar.onclick = async function(){
+    const nome = $('#cm-nome').value.trim();
+    const slug = $('#cm-slug').value.trim().toLowerCase();
+    const email = $('#cm-email').value.trim();
+    if(!nome) return erro.textContent='Informe o nome da empresa';
+    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length<3) return erro.textContent='Endereço (slug) inválido (mín. 3 caracteres, letras, números e hífens)';
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro.textContent='Informe um e-mail válido';
+    btnPagar.disabled=true; btnPagar.textContent='Gerando Pix…';
+    try{
+      const r = await fetch('/api/checkout', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name:nome, slug, email, plano:planoSel})
+      });
+      const d = await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(d.error || 'Erro ao gerar pagamento');
+      corpoForm.style.display='none';
+      corpo.style.display='';
+      const qr = $('#cm-qr');
+      const pixTxt = $('#cm-pix');
+      qr.innerHTML = '';
+      if(d.pagamento && d.pagamento.qrCodeLink){
+        const a = document.createElement('a');
+        a.href = d.pagamento.qrCodeLink;
+        a.target='_blank'; a.rel='noopener';
+        const img = document.createElement('img');
+        img.src = d.pagamento.qrCode || '';
+        img.alt='QR Pix'; img.style.width='150px'; img.style.display='block'; img.style.margin='0 auto';
+        a.appendChild(img); qr.appendChild(a);
+      } else { qr.textContent='QR code não disponível'; }
+      pixTxt.textContent = d.pagamento && d.pagamento.pixCopiaCola ? ('Código Pix (copia e cola):\n' + d.pagamento.pixCopiaCola) : '';
+      toast('Pagamento gerado. Pague via Pix para ativar automaticamente.');
+    }catch(e){
+      btnPagar.disabled=false; btnPagar.textContent='Gerar pagamento Pix';
+      erro.textContent = e.message || 'Erro ao gerar pagamento';
+    }
+  };
+})();
+</script>
 </body>
 </html>

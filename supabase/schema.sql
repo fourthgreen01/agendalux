@@ -37,6 +37,8 @@ create table if not exists public.tenants (
   is_active     boolean not null default true,
   is_default    boolean not null default false,
   trial_ends_at timestamptz,          -- expira o teste grátis de 15 dias
+  plano        text,                  -- 'mensal' | 'anual' | null
+  plano_ate    timestamptz,           -- data de expiração do plano pago
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
