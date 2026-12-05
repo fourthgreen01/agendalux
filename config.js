@@ -201,6 +201,22 @@ const Data = {
       { method: 'PATCH', body: { status: status } });
     return true;
   },
+  async setReminderFlag(id, field, value) {
+    if (OFFLINE) {
+      const all = readStore(K.bkg, []);
+      all.forEach((b) => { if (b.id === id) b[field] = value; });
+      writeStore(K.bkg, all);
+      return true;
+    }
+    await API.req('/api/bookings/' + encodeURIComponent(id) + qs({ slug: TENANT_SLUG }),
+      { method: 'PATCH', body: { [field]: value } });
+    return true;
+  },
+  async resendReminder(id, channel) {
+    const field = channel === 'email' ? 'reminderEmailSent' : 'reminderWhatsAppSent';
+    await this.setReminderFlag(id, field, true);
+    return true;
+  },
 
   /* — painel — */
   async adminConfig() {
@@ -318,7 +334,7 @@ function slugFromPath() {
   if (!p) return '';
   if (/\.[a-z0-9]{1,5}$/i.test(p)) return '';            /* arquivo estático */
   p = p.split('/')[0].toLowerCase();
-  if (p === 'api' || p === 'index.html' || p === 'app' || p === 'app.html') return '';
+  if (p === 'api' || p === 'app') return '';
   if (!/^[a-z0-9-]{3,40}$/.test(p)) return '';
   return p;
 }
@@ -590,7 +606,11 @@ function localCreateBooking(p) {
     staffId: stf.id, staffName: stf.name,
     date: p.date, time: p.time,
     payment: p.payment, notes: p.notes || '', status: 'confirmado',
-    customer: p.customer, createdAt: Date.now()
+    customer: p.customer,
+    emailReminder: !!p.emailReminder,
+    reminderEmailSent: false,
+    reminderWhatsAppSent: false,
+    createdAt: Date.now()
   };
   const all = readStore(K.bkg, []);
   all.push(booking);

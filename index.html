@@ -184,42 +184,20 @@
   .lp-grid{grid-template-columns:1fr}
 }
 
-/* ══════════ checkout modal (landing) ══════════ */
-#checkout-modal{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-#checkout-modal.aberta{display:flex;align-items:center;justify-content:center}
-.checkout-modal-box{background:var(--surface);border:1px solid var(--line);border-radius:20px;width:min(460px,92vw);max-height:92vh;overflow-y:auto;box-shadow:0 24px 60px -12px rgba(29,26,22,.35);animation:cmSubir .32s ease}
-@keyframes cmSubir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-.checkout-modal-head{display:flex;align-items:center;gap:12px;padding:24px 24px 10px;border-bottom:1px solid var(--line)}
-.checkout-modal-head img{width:40px;height:40px;border-radius:10px}
-.checkout-modal-head .cm-brand{font-family:var(--font-serif);font-size:18px;font-weight:600;color:var(--ink)}
-.checkout-modal-head .cm-brand b{color:var(--accent)}
-.checkout-modal-close{margin-left:auto;background:transparent;border:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:0}
-.checkout-modal-body{padding:24px}
-.checkout-modal-body h3{font-family:var(--font-serif);font-size:20px;font-weight:500;margin:0 0 8px}
-.checkout-modal-body p{font-size:13px;color:var(--muted);margin:0 0 22px}
-.cm-field{margin-bottom:16px}
-.cm-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
-.cm-field input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;color:var(--ink);box-sizing:border-box}
-.cm-field input:focus{outline:none;border-color:var(--accent)}
-.cm-planos{display:flex;gap:10px;margin-bottom:22px}
-.cm-plano{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer}
-.cm-plano.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
-.cm-plano .cm-pnome{font-family:var(--font-serif);font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px}
-.cm-plano .cm-pval{font-size:12px;color:var(--muted)}
-.cm-plano.sel .cm-pval{color:var(--accent);font-weight:700}
-.cm-valor{font-family:var(--font-serif);font-size:26px;font-weight:700;color:var(--ink);margin-bottom:8px}
-.cm-valor small{font-size:14px;font-weight:400;color:var(--muted)}
-.cm-pagar{width:100%;background:var(--ink);color:var(--bg);border:none;border-radius:10px;padding:15px;font-family:var(--font-serif);font-size:15px;font-weight:600;letter-spacing:.02em;cursor:pointer}
-.cm-pagar:disabled{opacity:.6;cursor:not-allowed}
-.cm-pagar:hover:not(:disabled){opacity:.9}
-.cm-erro{font-size:12px;color:#b00020;margin-bottom:12px;min-height:1.4em}
-.cm-ok{text-align:center;padding:30px 20px}
-.cm-ok .cm-ok-ico{width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--ok) 12%,var(--surface));color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
-.cm-ok h3{font-family:var(--font-serif);font-size:20px;font-weight:500;color:var(--ink);margin:0 0 6px}
-.cm-ok p{font-size:13px;color:var(--muted);margin:0 0 20px}
-.cm-qr{margin:0 auto 16px;width:150px}
-.cm-pix{font-size:13px;color:var(--muted);line-height:1.5;word-break:break-all}
+/* ══════════ lembretes automáticos ══════════ */
+.lp-lembretes{display:grid;grid-template-columns:repeat(2,1fr);gap:30px;margin-top:44px}
+.lp-lembrete-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px 26px;display:flex;flex-direction:column}
+.lp-ico{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:18px}
+.lp-lembrete-card .lucide{width:20px;height:20px}
+.lp-lembrete-card h3{font-family:var(--font-serif);font-size:20px;font-weight:500;margin:0 0 10px;line-height:1.2}
+.lp-lembrete-card p{font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.lp-benefits{list-style:none;padding:0;margin:0 auto 0;display:flex;flex-direction:column;gap:10px}
+.lp-benefits li{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--ink)}
+.lp-benefits li .lucide{width:14px;height:14px;color:var(--ok);flex-shrink:0;margin-top:2px}
 
+@media(max-width:700px){
+  .lp-lembretes{grid-template-columns:1fr}
+}
 </style>
 </head>
 
@@ -578,6 +556,36 @@
   </div>
 </section>
 
+<!-- ══════════ lembretes automáticos ══════════ -->
+<section class="container lp-sec" id="lembretes">
+  <div class="page-head" style="padding-top:0">
+    <h2>Nunca mais esqueça um horário</h2>
+    <p>Lembretes automáticos por e-mail e WhatsApp, enviados no momento certo, para o seu cliente chegar pontual.</p>
+  </div>
+  <div class="lp-lembretes">
+    <div class="lp-lembrete-card">
+      <div class="lp-ico"><i data-lucide="mail"></i></div>
+      <h3>Confirmação por e-mail</h3>
+      <p>Assim que o agendamento é confirmado, o cliente recebe um e-mail com o resumo do serviço, data, hora e profissional. Pode adicionar ao calendário com um clique.</p>
+      <ul class="lp-benefits">
+        <li><i data-lucide="check"></i> Resumo completo do agendamento</li>
+        <li><i data-lucide="check"></i> Adicionar ao Google Calendar</li>
+        <li><i data-lucide="check"></i> Reenvio automático se reagendar</li>
+      </ul>
+    </div>
+    <div class="lp-lembrete-card">
+      <div class="lp-ico"><i data-lucide="message-circle"></i></div>
+      <h3>Lembrete no WhatsApp</h3>
+      <p>Duas horas antes do horário marcado, enviamos um lembrete no WhatsApp para o cliente não esquecer e comparecer ao atendimento.</p>
+      <ul class="lp-benefits">
+        <li><i data-lucide="check"></i> Envio 2 horas antes do serviço</li>
+        <li><i data-lucide="check"></i> Confirmar ou reagendar pelo chat</li>
+        <li><i data-lucide="check"></i> Taxa de comparecimento maior</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════ preços ══════════ -->
 <section class="container lp-precos" id="precos">
   <div class="page-head">
@@ -618,53 +626,6 @@
   </div>
 </section>
 
-<!-- ══════════ checkout modal (landing) ══════════ -->
-<div id="checkout-modal">
-  <div class="checkout-modal-box">
-    <div class="checkout-modal-head">
-      <img src="/logo-nova.png" alt="Logo" width="40" height="40">
-      <div class="cm-brand">Agende <b>Já</b></div>
-      <button class="checkout-modal-close" id="cm-fechar">&times;</button>
-    </div>
-    <div class="checkout-modal-body">
-      <h3>Assinar plano</h3>
-      <p>Preencha os dados da sua empresa para gerar o pagamento Pix.</p>
-      <div class="cm-erro" id="cm-erro"></div>
-      <div class="cm-field">
-        <label>Nome da empresa</label>
-        <input id="cm-nome" placeholder="Ex: Bella Hair">
-      </div>
-      <div class="cm-field">
-        <label>Endereço da página (slug)</label>
-        <input id="cm-slug" placeholder="minha-empresa">
-      </div>
-      <div class="cm-field">
-        <label>E-mail para cobrança</label>
-        <input id="cm-email" type="email" placeholder="seu@email.com">
-      </div>
-      <div class="cm-planos">
-        <div class="cm-plano sel" data-plano="mensal">
-          <div class="cm-pnome">Mensal</div>
-          <div class="cm-pval">R$ 35 / mês</div>
-        </div>
-        <div class="cm-plano" data-plano="anual">
-          <div class="cm-pnome">Anual</div>
-          <div class="cm-pval">R$ 350 / ano</div>
-        </div>
-      </div>
-      <div class="cm-valor">R$ <span id="cm-valor">35,00</span><small>/mês</small></div>
-      <button class="cm-pagar" id="cm-pagar">Gerar pagamento Pix</button>
-    </div>
-    <div class="cm-ok" id="cm-ok" style="display:none">
-      <div class="cm-ok-ico">✔</div>
-      <h3>Pagamento gerado!</h3>
-      <p>Pague via Pix para ativar seu plano automaticamente.</p>
-      <div class="cm-qr" id="cm-qr"></div>
-      <div class="cm-pix" id="cm-pix"></div>
-    </div>
-  </div>
-</div>
-
 <!-- ══════════ CTA final ══════════ -->
 <section class="container">
   <div class="lp-cta">
@@ -690,117 +651,6 @@
 
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <script>if (window.lucide) lucide.createIcons();</script>
-<script>
-/* ══════════ checkout modal (landing) ══════════
-   Autossuficiente: não depende de config.js/app.js (a landing não os carrega). ══════════ */
-(function(){
-  var $ = function(s){ return document.querySelector(s); };
-  var $$ = function(s){ return Array.from(document.querySelectorAll(s)); };
-  function toast(msg){
-    var el = document.createElement('div');
-    el.textContent = msg;
-    el.style.cssText = 'position:fixed;inset:auto 20px 20px auto;z-index:1000;background:var(--ink,#1a1a1a);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.15);opacity:0;transition:opacity .2s;max-width:300px;';
-    document.body.appendChild(el);
-    requestAnimationFrame(function(){ el.style.opacity='1'; });
-    setTimeout(function(){ el.style.opacity='0'; setTimeout(function(){ el.remove(); }, 200); }, 2500);
-  }
-
-  var modal = $('#checkout-modal');
-  var btnFechar = $('#cm-fechar');
-  var corpo = $('#cm-ok');
-  var corpoForm = modal.querySelector('.checkout-modal-body');
-  var btnPagar = $('#cm-pagar');
-  var erro = $('#cm-erro');
-  var valorSpan = $('#cm-valor');
-  var planos = $$('.cm-plano');
-  var planoSel = 'mensal';
-
-  function abrir(){ modal.classList.add('aberta'); }
-  function fechar(){ modal.classList.remove('aberta'); corpo.style.display='none'; corpoForm.style.display=''; erro.textContent=''; btnPagar.disabled=false; btnPagar.textContent='Gerar pagamento Pix'; planoSel='mensal'; selecionarPlano(planos[0]); }
-
-  btnFechar.onclick = fechar;
-  modal.onclick = function(e){ if(e.target===modal) fechar(); };
-
-  function selecionarPlano(el){
-    planos.forEach(function(p){ p.classList.remove('sel'); });
-    el.classList.add('sel');
-    planoSel = el.dataset.plano;
-    var v = planoSel === 'anual' ? '350,00' : '35,00';
-    var rotulo = planoSel === 'anual' ? '/ano' : '/mês';
-    valorSpan.textContent = v;
-    valorSpan.nextElementSibling.textContent = rotulo;
-  }
-
-  planos.forEach(function(p){
-    p.onclick = function(){ selecionarPlano(p); };
-  });
-
-  /* botões da seção de preços abrem o modal já preselecionando o plano */
-  $$('.lp-btn[data-plano]').forEach(function(b){
-    b.onclick = function(e){
-      e.preventDefault();
-      var alvo = b.dataset.plano;
-      planos.forEach(function(p){
-        if(p.dataset.plano === alvo){ p.classList.add('sel'); planoSel = alvo; var v = alvo==='anual'?'350,00':'35,00'; var r = alvo==='anual'?'/ano':'/mês'; valorSpan.textContent=v; valorSpan.nextElementSibling.textContent=r; }
-        else p.classList.remove('sel');
-      });
-      abrir();
-    };
-  });
-
-  btnPagar.onclick = async function(){
-    var nome = $('#cm-nome').value.trim();
-    var slug = $('#cm-slug').value.trim().toLowerCase();
-    var email = $('#cm-email').value.trim();
-    if(!nome) return erro.textContent='Informe o nome da empresa';
-    if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length<3) return erro.textContent='Endereço (slug) inválido (mín. 3 caracteres, letras, números e hífens)';
-    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro.textContent='Informe um e-mail válido';
-    btnPagar.disabled=true; btnPagar.textContent='Gerando Pix…';
-    try{
-      var r = await fetch('/api/checkout', {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({name:nome, slug:slug, email:email, plano:planoSel})
-      });
-      var d = await r.json().catch(()=>({}));
-      if(!r.ok) throw new Error(d.error || 'Erro ao gerar pagamento');
-      corpoForm.style.display='none';
-      corpo.style.display='';
-      var qr = $('#cm-qr');
-      var pixTxt = $('#cm-pix');
-      qr.innerHTML = '';
-      if(d.pagamento && d.pagamento.qrCodeLink){
-        var a = document.createElement('a');
-        a.href = d.pagamento.qrCodeLink;
-        a.target='_blank'; a.rel='noopener';
-        var img = document.createElement('img');
-        img.src = d.pagamento.qrCode || '';
-        img.alt='QR Pix'; img.style.width='150px'; img.style.display='block'; img.style.margin='0 auto';
-        a.appendChild(img); qr.appendChild(a);
-      } else { qr.textContent='QR code não disponível'; }
-      pixTxt.textContent = d.pagamento && d.pagamento.pixCopiaCola ? ('Código Pix (copia e cola):\n' + d.pagamento.pixCopiaCola) : '';
-      toast('Pagamento gerado. Pague via Pix para ativar automaticamente.');
-    }catch(e){
-      btnPagar.disabled=false; btnPagar.textContent='Gerar pagamento Pix';
-      erro.textContent = e.message || 'Erro ao gerar pagamento';
-    }
-  };
-})();
-</script>
-<script>
-/* Links #/cadastro na landing abrem a tela de cadastro do app */
-(function(){
-  var h = location.hash || '';
-  if(/^#\/(cadastro|login|planos|checkout|pagamento|admin|booking|obrigado|home)$/.test(h)){
-    location.href = '/app.html' + h;
-  }
-  document.querySelectorAll('a[href^="#/"]').forEach(function(a){
-    a.onclick = function(e){
-      e.preventDefault();
-      location.href = '/app.html' + a.getAttribute('href');
-    };
-  });
-})();
-</script>
+<script src="landing-links.js"></script>
 </body>
 </html>

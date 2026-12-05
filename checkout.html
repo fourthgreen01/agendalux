@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F4EFE6">
+  <meta name="color-scheme" content="light">
+  <title>Checkout · AgendaLux</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Outfit:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    body.checkout-page{background:var(--bg);min-height:100vh}
+    .checkout-top{height:68px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100vw - 1160px)/2))}
+    .checkout-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-serif);font-weight:650;font-size:17px;color:var(--ink)}
+    .checkout-brand img{width:36px;height:36px;object-fit:cover;border-radius:10px}
+    .checkout-safe{display:flex;align-items:center;gap:8px;color:var(--ok);font-size:12px;font-weight:600}
+    .checkout-safe svg{width:16px;height:16px}
+    .checkout-main{width:calc(100% - 48px);max-width:1160px;margin:44px auto 80px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:24px;align-items:start}
+    .checkout-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:var(--shadow)}
+    .checkout-title{font-family:var(--font-serif);font-size:clamp(25px,3vw,32px);font-weight:550;line-height:1.15;margin:0 0 14px}
+    .checkout-intro{font-size:13px;color:var(--muted);margin-bottom:20px}
+    .checkout-progress{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:28px}
+    .checkout-progress span{height:4px;background:var(--line);border-radius:5px}
+    .checkout-progress span.done{background:var(--accent)}
+    .checkout-section-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:23px 0 12px}
+    .checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .checkout-fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .checkout-fields .field{margin-bottom:14px}
+    .checkout-fields .wide{grid-column:1/-1}
+    .checkout-fields .field label{font-size:10px}
+    .checkout-fields .input{background:#fff;border-radius:9px;padding:12px 13px;font-size:14px}
+    .checkout-fields .input::placeholder{color:#b2a899}
+    .checkout-mode{display:flex;gap:8px;justify-content:center;margin:0 0 20px;border:1px solid var(--line);border-radius:10px;background:#fff;inline-size:fit-content;margin-left:auto;margin-right:auto}
+    .mode-btn{flex:1;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;padding:10px 0;border-radius:8px;cursor:pointer;transition:all .2s}
+    .mode-btn.active{background:var(--accent);color:#fff}
+    .mode-btn:hover:not(.active){color:var(--ink)}
+    .checkout-tela{text-align:center;margin:20px 0}
+    .checkout-mode-card{display:inline-block;text-align:left}
+    .btn-modal{display:block;width:260px;margin:10px 0;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600;padding:14px;border-radius:10px;cursor:pointer;transition:all .2s;text-align:left}
+    .btn-modal:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,white)}
+    .checkout-mode-link{margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+    .checkout-mode-link .link-btn{background:none;border:0;color:var(--accent);font-weight:650;cursor:pointer;padding:0;font-size:inherit;text-decoration:underline}
+    .checkout-mode-link .link-btn:hover{text-decoration:none}
+    .btn-voltar{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:600;padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .2s;margin-top:12px}
+    .btn-voltar:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,white)}
+    .checkout-account-status{min-height:20px;margin:-2px 0 8px;font-size:12px;color:var(--muted)}
+    .checkout-account-status.good{color:var(--ok)}
+    .checkout-account-status.bad{color:var(--danger)}
+    .checkout-error{display:none;color:var(--danger);font-size:13px;background:color-mix(in srgb,var(--danger) 7%,white);border:1px solid color-mix(in srgb,var(--danger) 25%,white);padding:10px 12px;border-radius:9px;margin:0 0 14px}
+    .checkout-error.visible{display:block}
+    .checkout-submit{width:100%;border:0;border-radius:10px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 18px;font-weight:650;font-size:14px;transition:opacity .2s,transform .2s}
+    .checkout-submit:hover:not(:disabled){transform:translateY(-1px);opacity:.92}
+    .checkout-submit:disabled{opacity:.5;cursor:not-allowed}
+    .checkout-submit svg{width:17px;height:17px}
+    .checkout-legal{text-align:center;color:var(--muted);font-size:11px;margin:12px auto 0;max-width:48ch}
+    .checkout-summary{position:sticky;top:22px}
+    .checkout-art{height:132px;border-radius:14px;background:linear-gradient(135deg,#443128,#211c18);display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px;overflow:hidden;position:relative}
+    .checkout-art:before,.checkout-art:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.1);border-radius:50%;width:180px;height:180px;right:-42px;top:-110px}
+    .checkout-art:after{width:120px;height:120px;right:auto;left:-58px;top:78px}
+    .checkout-art svg{width:42px;height:42px;z-index:1;opacity:.9}
+    .checkout-product{font-family:var(--font-serif);font-size:18px;font-weight:600;margin:0 0 3px}
+    .checkout-product-sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+    .checkout-plan-options{display:flex;flex-direction:column;gap:8px;margin:0 0 18px}
+    .checkout-plan-option{display:flex;align-items:center;justify-content:space-between;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px 12px;text-align:left}
+    .checkout-plan-option.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,white);box-shadow:0 0 0 1px var(--accent) inset}
+    .checkout-plan-option strong{font-size:13px;font-weight:650;display:block}
+    .checkout-plan-option small{font-size:11px;color:var(--muted)}
+    .checkout-plan-option .plan-price{font-family:var(--font-serif);font-size:16px;color:var(--ink);font-weight:650}
+    .checkout-separator{border:0;border-top:1px solid var(--line);margin:15px 0}
+    .checkout-total{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+    .checkout-total strong{font-family:var(--font-serif);font-size:23px;color:var(--accent)}
+    .checkout-secure-note{display:flex;gap:8px;align-items:flex-start;font-size:11px;color:var(--muted);line-height:1.45;margin-top:17px}
+    .checkout-secure-note svg{width:15px;height:15px;flex:none;color:var(--ok);margin-top:1px}
+    .checkout-back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-top:20px}
+    .checkout-back:hover{color:var(--ink)}
+    .checkout-back svg{width:15px;height:15px}
+    .checkout-result{display:none;max-width:700px;margin:44px auto 80px}
+    .checkout-result.visible{display:block}
+    .checkout-result-card{text-align:center;padding:34px}
+    .checkout-result-icon{width:54px;height:54px;border-radius:50%;background:color-mix(in srgb,var(--ok) 11%,white);color:var(--ok);display:grid;place-items:center;margin:0 auto 15px}
+    .checkout-result-icon svg{width:26px;height:26px}
+    .checkout-result h1{font-family:var(--font-serif);font-size:28px;font-weight:550;margin:0 0 7px}
+    .checkout-result p{font-size:13px;color:var(--muted);margin:0 0 19px}
+    .checkout-qr{width:220px;height:220px;object-fit:contain;border:1px solid var(--line);border-radius:12px;padding:9px;margin:0 auto 16px;background:white}
+    .checkout-no-qr{color:var(--danger)!important}
+    .checkout-copy{width:100%;min-height:88px;resize:vertical;background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px;font-size:12px;word-break:break-all}
+    .checkout-copy-btn{margin:9px auto 0;border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:#fff;font-size:12px;font-weight:600}
+    .checkout-copy-btn:hover{border-color:var(--accent)}
+    .checkout-pending{display:flex;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--accent) 7%,white);border-radius:9px;padding:11px;margin-top:17px;font-size:12px;color:var(--ink)}
+    .checkout-pending svg{width:16px;height:16px;color:var(--accent)}
+    @media(max-width:800px){.checkout-main{grid-template-columns:1fr;max-width:650px;margin-top:24px}.checkout-summary{position:static;order:-1}.checkout-art{height:105px}}
+    @media(max-width:520px){.checkout-top{height:60px;padding:0 18px}.checkout-main,.checkout-result{width:calc(100% - 24px);margin:14px auto 42px}.checkout-card{padding:21px 18px}.checkout-fields{grid-template-columns:1fr}.checkout-fields .wide{grid-column:auto}.checkout-result-card{padding:25px 18px}.checkout-safe{font-size:0}.checkout-safe svg{width:19px;height:19px}}
+  </style>
+</head>
+<body class="checkout-page">
+  <header class="checkout-top">
+    <a class="checkout-brand" href="/" aria-label="Voltar para AgendaLux">
+      <img src="/logo-nova.png" alt="" width="36" height="36">
+      <span>AgendaLux</span>
+    </a>
+    <div class="checkout-safe"><i data-lucide="lock-keyhole"></i> Ambiente seguro</div>
+  </header>
+
+  <main class="checkout-main" id="checkout-main">
+    <section class="checkout-card" aria-labelledby="checkout-title">
+      <h1 class="checkout-title" id="checkout-title">Finalize sua inscrição</h1>
+      <p class="checkout-intro">Preencha os dados da empresa e do responsável para gerar o pagamento Pix.</p>
+      <div class="checkout-progress" aria-label="Etapas da inscrição"><span class="done"></span><span class="done"></span><span></span></div>
+
+      <div class="checkout-tela" id="tela-escolha">
+        <div class="checkout-mode-card">
+          <h2 class="checkout-section-title">Como você deseja prosseguir?</h2>
+          <button class="mode-btn btn-modal" id="btn-cadastro" type="button">Não tenho cadastro</button>
+          <button class="mode-btn btn-modal" id="btn-login" type="button">Já tenho cadastro</button>
+        </div>
+      </div>
+
+      <form id="checkout-form" novalidate style="display:none">
+        <input type="hidden" id="checkout-mode" name="mode" value="cadastro">
+
+        <div class="checkout-fields" id="fields-cadastro" style="display:none">
+          <h2 class="checkout-section-title">Cadastro da empresa</h2>
+          <p class="checkout-mode-hint">Crie sua empresa e sua conta de acesso.</p>
+
+          <div class="field wide">
+            <label for="company-name">Nome da empresa</label>
+            <input class="input" id="company-name" name="companyName" autocomplete="organization" placeholder="Ex.: Studio Bella" maxlength="80" required>
+          </div>
+          <div class="field wide">
+            <label for="company-slug">Endereço da página</label>
+            <input class="input" id="company-slug" name="slug" autocomplete="url" placeholder="studio-bella" maxlength="40" pattern="[a-z0-9]+(-[a-z0-9]+)*" required>
+            <small class="hint">agendalux.com.br/<span id="slug-preview">seu-negocio</span></small>
+          </div>
+
+          <h2 class="checkout-section-title">Dados do responsável</h2>
+          <div class="checkout-fields-grid">
+            <div class="field">
+              <label for="owner-name">Nome completo</label>
+              <input class="input" id="owner-name" name="ownerName" autocomplete="name" placeholder="Seu nome" maxlength="80" required>
+            </div>
+            <div class="field">
+              <label for="owner-cpf">CPF</label>
+              <input class="input" id="owner-cpf" name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>
+            </div>
+          </div>
+          <div class="field wide">
+            <label for="owner-email">E-mail</label>
+            <input class="input" id="owner-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com" maxlength="120" required>
+          </div>
+          <div class="field wide">
+            <label for="owner-phone">Telefone / WhatsApp</label>
+            <input class="input" id="owner-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(44) 98888-7777" maxlength="24" required>
+          </div>
+
+          <h2 class="checkout-section-title">Sua senha</h2>
+          <div class="field wide">
+            <label for="owner-password">Crie uma senha</label>
+            <input class="input" id="owner-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="8 caracteres, com letras e números" required>
+          </div>
+          <div class="field wide">
+            <label for="owner-password-confirm">Confirme a senha</label>
+            <input class="input" id="owner-password-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Digite a senha novamente" required>
+          </div>
+          <p class="checkout-mode-link">Já tem conta? <button type="button" id="link-to-login" class="link-btn">Faça login</button></p>
+        </div>
+
+        <div class="checkout-fields" id="fields-login" style="display:none">
+          <h2 class="checkout-section-title">Acesso da sua conta</h2>
+          <p class="checkout-mode-hint">Faça login para gerar a cobrança na sua empresa existente.</p>
+          <div class="field wide">
+            <label for="login-email">E-mail da sua conta</label>
+            <input class="input" id="login-email" name="email" type="email" autocomplete="email" placeholder="voce@email.com" maxlength="120" required>
+          </div>
+          <div class="field wide">
+            <label for="login-password">Senha</label>
+            <input class="input" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+          </div>
+          <p class="checkout-mode-link">Não tem conta? <button type="button" id="link-to-cadastro" class="link-btn">Cadastre-se</button></p>
+        </div>
+
+        <div class="checkout-account-status" id="account-status" aria-live="polite"></div>
+        <div class="checkout-error" id="checkout-error" role="alert"></div>
+        <button class="checkout-submit" id="checkout-submit" type="submit" disabled>
+          <span>Gerar Pix e finalizar inscrição</span><i data-lucide="arrow-right"></i>
+        </button>
+        <button type="button" id="btn-voltar-escolha" class="btn-voltar" style="display:none">← Voltar</button>
+        <p class="checkout-legal">Seus dados são usados para criar o acesso da empresa e gerar a cobrança do plano selecionado.</p>
+      </form>
+      <a href="/#precos" class="checkout-back"><i data-lucide="arrow-left"></i> Voltar para os planos</a>
+    </section>
+
+    <aside class="checkout-card checkout-summary" aria-label="Resumo do pedido">
+      <div class="checkout-art" aria-hidden="true"><i data-lucide="calendar-days"></i></div>
+      <h2 class="checkout-product">AgendaLux para sua empresa</h2>
+      <p class="checkout-product-sub">Acesso ao sistema completo de agendamentos</p>
+      <div class="checkout-plan-options" role="group" aria-label="Escolha seu plano">
+        <button class="checkout-plan-option" id="plan-monthly" type="button" data-plan="mensal" aria-pressed="false">
+          <span><strong>Mensal</strong><small>Pagamento a cada mês</small></span><span class="plan-price">R$ 35</span>
+        </button>
+        <button class="checkout-plan-option" id="plan-yearly" type="button" data-plan="anual" aria-pressed="false">
+          <span><strong>Anual</strong><small>Economize R$ 70 no ano</small></span><span class="plan-price">R$ 350</span>
+        </button>
+      </div>
+      <hr class="checkout-separator">
+      <div class="checkout-total"><span>Total</span><strong id="checkout-total">R$ 35,00</strong></div>
+      <div class="checkout-secure-note"><i data-lucide="shield-check"></i><span>Pagamento via Pix processado em ambiente seguro. O plano é ativado após a confirmação do pagamento.</span></div>
+    </aside>
+  </main>
+
+  <section class="checkout-result" id="checkout-result" aria-live="polite">
+    <div class="checkout-card checkout-result-card">
+      <div class="checkout-result-icon"><i data-lucide="qr-code"></i></div>
+      <h1>Pix pronto para pagamento</h1>
+      <p id="checkout-result-copy">Escaneie o QR Code no aplicativo do seu banco para ativar sua empresa.</p>
+      <img class="checkout-qr" id="checkout-qr" alt="QR Code Pix" hidden>
+      <a class="checkout-copy-btn" id="pix-qr-link" target="_blank" rel="noopener noreferrer" hidden>Abrir QR Code Pix</a>
+      <p class="checkout-no-qr" id="checkout-no-qr" hidden></p>
+      <textarea class="checkout-copy" id="pix-copy-code" readonly aria-label="Código Pix copia e cola" hidden></textarea>
+      <button class="checkout-copy-btn" id="copy-pix" type="button" hidden>Copiar código Pix</button>
+      <div class="checkout-pending"><i data-lucide="clock-3"></i><span>Assim que o pagamento for confirmado, o plano será ativado automaticamente.</span></div>
+      <a class="checkout-back" href="/"><i data-lucide="arrow-left"></i> Voltar para a página inicial</a>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/checkout-page.js"></script>
+</body>
+</html>

@@ -165,9 +165,12 @@ create table if not exists public.message_queue (
   id            uuid primary key default gen_random_uuid(),
   tenant_id     uuid not null references public.tenants(id) on delete cascade,
   booking_id    uuid references public.bookings(id) on delete cascade,
-  to_e164       text not null check (to_e164 ~ '^[1-9][0-9]{7,14}$'),
+  to_e164       text not null check (to_e164 ~ '^[1-9][0-9]{7,14}$'), -- WhatsApp (E.164)
+  to_email      text not null default '',                             -- e-mail (channel='email')
   kind          text not null default 'reminder'
                 check (kind in ('reminder','confirm','cancel','custom')),
+  channel       text not null default 'whatsapp'
+                check (channel in ('whatsapp','email')),              -- canal de envio
   body          text not null,
   scheduled_for timestamptz not null default now(),
   status        text not null default 'pending'
@@ -308,6 +311,7 @@ create or replace view public.v_ready_messages as
 select m.*, t.slug, t.whatsapp_e164 as from_e164, t.country
 from public.message_queue m join public.tenants t on t.id = m.tenant_id
 where m.status = 'pending' and m.scheduled_for <= now() and t.is_active
+  and m.channel = 'whatsapp'                                          -- só WhatsApp vai ao worker Baileys
 order by m.scheduled_for asc;
 
 /* agendamentos que ainda vão acontecer (lembretes manuais / relatórios) */

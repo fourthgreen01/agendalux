@@ -171,8 +171,14 @@ Views prontas para o worker de WhatsApp:
 - `v_ready_messages` — mensagens na fila, na hora de disparar
 - `v_upcoming_bookings` — agendamentos futuros
 
-A trigger já enfileira o lembrete **2 horas antes** em `message_queue`.
-Basta rodar um worker Baileys que leia `v_ready_messages`, dispare e marque `status='sent'`.
+A trigger já enfileira o lembrete **2 horas antes** em `message_queue` (canal WhatsApp).
+Basta rodar um worker Baileys que leia `v_ready_messages` (filtrado em `channel='whatsapp'`),
+dispare e marque `status='sent'`.
+
+Lembretes por **e-mail**: ao criar o agendamento o back-end enfileira uma linha em
+`message_queue` com `channel='email'` e `to_email` preenchida, agendada para 2 horas antes.
+Uma rotina/cron deve chamar `processEmailQueue()` (em `api/_lib/email.js`) para enviar e
+marcar `status='sent'`/`'failed'`. O envio depende de `BREVO_SMTP_*` configurado.
 
 ## 7. Segurança já aplicada
 

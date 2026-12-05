@@ -58,7 +58,7 @@ function requireDb() {
 
 async function findTenant(slug) {
   const db = requireDb();
-  let q = db.from('tenants').select('*').eq('is_active', true);
+  let q = db.from('tenants').select('*');
   if (slug) q = q.eq('slug', slug);
   else q = q.eq('is_default', true);
   const { data, error } = await q.maybeSingle();

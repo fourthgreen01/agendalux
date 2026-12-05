@@ -7,9 +7,24 @@
    Quando charge.paid, ativa o plano do tenant.
    Endpoint aberto (servidor->servidor da Expay, sem Origin header). */
 
-const { ok, fail, handler, readBody, dbFrom } = require('./_lib/http');
+const crypto = require('crypto');
+const { ok, fail, handler, readRawBody, dbFrom } = require('./_lib/http');
 
 const EXPAY_WEBHOOK_SECRET = process.env.EXPAY_WEBHOOK_SECRET || '';
+
+function verificarAssinaturaExpay(rawBody, signature) {
+  if (!EXPAY_WEBHOOK_SECRET || !signature) return false;
+  try {
+    const hex = String(signature).startsWith('sha256=') ? String(signature).slice(7) : String(signature);
+    const esperado = crypto.createHmac('sha256', EXPAY_WEBHOOK_SECRET).update(rawBody).digest('hex');
+    const esperadoBuf = Buffer.from(esperado, 'hex');
+    const recebidoBuf = Buffer.from(hex, 'hex');
+    if (esperadoBuf.length !== recebidoBuf.length) return false;
+    return crypto.timingSafeEqual(esperadoBuf, recebidoBuf);
+  } catch (e) {
+    return false;
+  }
+}
 
 function diasDoPlano(plano) {
   return plano === 'anual' ? 365 : 30;
@@ -38,12 +53,16 @@ module.exports = handler(async (req, res) => {
     return fail(res, 405, 'Método não permitido');
   }
 
+  const raw = await readRawBody(req, 4000);
+
   if (EXPAY_WEBHOOK_SECRET) {
     const sig = (req.headers && (req.headers['x-expay-signature'] || req.headers['x-signature'] || '')) || '';
     if (!sig) return fail(res, 401, 'Assinatura do webhook não informada');
+    if (!verificarAssinaturaExpay(raw, sig)) return fail(res, 401, 'Assinatura do webhook inválida');
   }
 
-  const b = await readBody(req, 4000);
+  let b = {};
+  try { b = raw.length ? JSON.parse(raw.toString('utf8')) : {}; } catch (e) { b = {}; }
   const event = String(b.event || b.type || '').toLowerCase();
   const charge = b.charge || b.data || b;
   const reference = String(charge.reference || charge.reference_id || b.reference || '');
@@ -52,7 +71,7 @@ module.exports = handler(async (req, res) => {
   if (!reference) return fail(res, 400, 'Reference não encontrada no webhook');
 
   /* Formato 1: agendalux-<tenantId>-<plano> */
-  let m = reference.match(/^agendalux-([0-9a-f-]+)-(mensal|anual)$/i);
+  let m = reference.match(/^agendalux-(?:login-)?([0-9a-f-]+)-(mensal|anual)$/i);
   let modo = 'tenantId';
   if (m) {
     var tenantId = m[1];

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#F4EFE6">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Agendamento online — escolha o serviço, o horário e o profissional em menos de um minuto.">
+<meta id="meta-description" name="description" content="Agendamento online — escolha o serviço, o horário e o profissional em menos de um minuto.">
 <meta name="robots" content="index,follow">
-<title>Agendamentos</title>
+<title id="meta-title">Agendamentos</title>
 
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/logo-nova.png" sizes="512x512">
@@ -60,6 +60,24 @@
 <script src="app.js"></script>
 <script src="admin.js"></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+  function atualizarMeta(){
+    if (typeof CONFIG === 'undefined') return;
+    var c = CONFIG.company || {};
+    var t = document.getElementById('meta-title');
+    var d = document.getElementById('meta-description');
+    if (c.name && t) t.textContent = c.name + ' · Agendamentos';
+    if (c.tagline && d) d.content = c.tagline + ' — ' + c.name;
+  }
+  var tentativas = 0;
+  var timer = setInterval(function(){
+    atualizarMeta();
+    tentativas += 1;
+    if ((CONFIG && CONFIG.company && CONFIG.company.name) || tentativas > 100) clearInterval(timer);
+  }, 100);
+})();
+</script>
 
 </body>
 </html>

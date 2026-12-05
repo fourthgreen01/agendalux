@@ -12,6 +12,7 @@ const {
 } = require('./_lib/http');
 const { currentUser, clientIp } = require('./_lib/security');
 const { findTenant, audit } = require('./_lib/db');
+const { sendBookingConfirmation, enqueueBookingReminderEmail } = require('./_lib/email');
 
 const PAYMENTS = ['pix', 'card', 'cash'];
 const STATUSES = ['pago', 'confirmado', 'concluido', 'cancelado', 'nao_compareceu'];
@@ -152,6 +153,20 @@ async function createBooking(req, res) {
     entityId: row.id, meta: { date, time, service: service.name, staff: staff.name, payment },
     ip: clientIp(req)
   });
+
+  /* e-mail de confirmação ao cliente (sem falhar o agendamento se o e-mail falhar) */
+  const bookingRow = {
+    id: row.id, tenant_id: tenant.id, customer_email: email, customer_name: name,
+    service_name: service.name, staff_name: staff.name, price: Number(row.price),
+    date: row.date, time: row.time
+  };
+  try { await sendBookingConfirmation({ booking: bookingRow, tenant }); } catch (e) {
+    console.error('[booking] confirmação por e-mail:', e.message);
+  }
+  /* lembrete por e-mail 2h antes do atendimento (fila message_queue, channel=email) */
+  try { await enqueueBookingReminderEmail({ db, booking: bookingRow, tenant }); } catch (e) {
+    console.error('[booking] lembrete por e-mail:', e.message);
+  }
 
   ok(res, {
     booking: {

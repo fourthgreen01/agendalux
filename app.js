@@ -355,14 +355,19 @@ function guestFormPage(err) {
     + '<div class="field ' + (err === 'phone' ? 'invalid' : '') + '"><label>Telefone / WhatsApp</label>'
     + '<input class="input" id="g-phone" inputmode="tel" placeholder="(11) 90000-0000">'
     + '<span class="err">Telefone inválido (mínimo 10 dígitos)</span></div>'
+    + '<div class="field ' + (err === 'email' ? 'invalid' : '') + '"><label>E-mail (opcional)</label>'
+    + '<input class="input" id="g-email" type="email" placeholder="voce@email.com">'
+    + '<span class="err">Informe um e-mail válido</span></div>'
     + '<div class="modal-actions"><button class="btn btn-ghost btn-sm" data-close>Voltar</button>'
     + '<button class="btn btn-solid btn-sm" id="g-go">Ir ao pagamento <i data-lucide="arrow-right"></i></button></div>');
   const ph = $('#g-phone'); ph.oninput = function () { ph.value = maskPhone(ph.value); };
   $('#g-go').onclick = function () {
-    const name = $('#g-name').value.trim(), phone = $('#g-phone').value;
+    const name = $('#g-name').value.trim(), phone = $('#g-phone').value,
+      email = $('#g-email').value.trim();
     if (name.length < 2) return guestFormPage('name');
     if (phone.replace(/\D/g, '').length < 10) return guestFormPage('phone');
-    payModalPage({ name: name, phone: phone, email: '' });
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return guestFormPage('email');
+    payModalPage({ name: name, phone: phone, email: email });
   };
 }
 
@@ -419,6 +424,10 @@ function payModalPage(user) {
     + '</div>'
     + '<div class="field" style="margin-top:20px"><label>Observações (opcional)</label>'
     + '<textarea class="input" id="p-notes" placeholder="Alguma preferência ou detalhe?"></textarea></div>'
+    + '<div class="field" style="margin-top:20px"><label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">'
+    + '<input type="checkbox" id="p-email-reminder" style="margin-top:4px">'
+    + '<span>Receber lembrete por e-mail antes do agendamento</span></label>'
+    + '<span class="hint" style="display:block;margin-top:4px">Enviaremos um lembrete para o e-mail informado.</span></div>'
     + '<div class="modal-actions"><button class="btn btn-ghost btn-sm" data-close>Cancelar</button>'
     + '<button class="btn btn-accent btn-sm" id="p-go" disabled>Confirmar agendamento '
     + '<i data-lucide="check"></i></button></div>');
@@ -447,7 +456,8 @@ async function finalizeBooking(user, payment, notes) {
     const booking = await Data.createBooking({
       serviceId: s.id, staffId: p.id, date: bk.date, time: bk.time,
       payment: payment, notes: notes,
-      customer: { name: user.name, phone: user.phone || '', email: user.email || '' }
+      customer: { name: user.name, phone: user.phone || '', email: user.email || '' },
+      emailReminder: ($('#p-email-reminder') && $('#p-email-reminder').checked) || false
     });
     writeStore(K.last, booking);
     delete AVAIL[bk.date];
@@ -474,6 +484,7 @@ function renderThanks() {
   const c = CONFIG.company;
   const payLbl = PAY_LABEL[b.payment] || b.payment;
   const firstName = String((b.customer && b.customer.name) || '').split(' ')[0] || 'tudo bom';
+  const willEmail = b.emailReminder && b.customer.email;
 
   /* mensagem pronta para o WhatsApp do estabelecimento */
   const msg = 'Olá, ' + (c.name || '') + '! Aqui é ' + firstName + '. '
@@ -508,6 +519,10 @@ function renderThanks() {
       + 'é só enviar para ser avisado(a) com antecedência.</p>'
       : '<button class="remind-btn" id="remind"><i data-lucide="bell-ring"></i>Avise-me</button>'
         + '<p class="hint" style="margin-top:12px">Cadastre o WhatsApp da empresa no painel para liberar o aviso.</p>')
+    + (willEmail
+      ? '<p class="hint" style="margin-top:12px"><i data-lucide="mail"></i> Enviaremos um lembrete por e-mail para '
+      + esc(b.customer.email) + ' antes do seu horário.</p>'
+      : '')
     + '<div class="thanks-links">'
     + '<a class="link-arrow" href="#/booking">Agendar outro serviço <i data-lucide="arrow-right"></i></a>'
     + '<a class="link-arrow" href="#/home">Voltar ao início <i data-lucide="arrow-right"></i></a>'

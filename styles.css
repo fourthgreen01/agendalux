@@ -319,6 +319,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .pill.pay{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .pill.dgr{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,transparent)}
 
+.remind-chip{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.1em;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);white-space:nowrap}
+.remind-chip .lucide{width:11px;height:11px}
+.remind-chip.sent{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.remind-chip.pend{color:var(--muted)}
+
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:24px}
 .panel h3{font-family:var(--font-serif);font-weight:500;font-size:20px;margin-bottom:18px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -497,3 +502,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .plano-opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .plano-opt .plano-opt-nome{font-size:15px;font-weight:600}
 .plano-opt .plano-opt-preco{font-size:13px;color:var(--muted)}
+
+/* ══════════ melhorias visuais gerais ══════════ */
+.card-hover,.lp-lembrete-card,.service-row,.staff-card,.pay-opt,.choice{
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+}
+.card-hover:hover,.lp-lembrete-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 28px -8px color-mix(in srgb,var(--ink) 12%,transparent)
+}
+.input:focus,textarea.input:focus{
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)
+}
+.btn:active{transform:scale(.96)}
+.checkout-submit:active:not(:disabled){transform:scale(.98)}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+hr,.checkout-separator,.summary .srow{border-color:color-mix(in srgb,var(--line) 70%,transparent)}

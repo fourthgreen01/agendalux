@@ -64,6 +64,28 @@ function readBody(req, limit) {
   });
 }
 
+/* Lê o corpo cru (Buffer) — necessário para validar assinaturas de webhook */
+function readRawBody(req, limit) {
+  const max = limit || 900000;
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > max) {
+        req.destroy();
+        const err = new Error('Conteúdo muito grande');
+        err.status = 413;
+        reject(err);
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
 /* ─────────────────── anti-CSRF / origem ─────────────────── */
 function sameOrigin(req) {
   const h = req.headers || {};
@@ -217,7 +239,7 @@ function dbFrom(req) {
 }
 
 module.exports = {
-  send, ok, fail, methodGuard, readBody, guardMutation, rateLimit, limit,
+  send, ok, fail, methodGuard, readBody, readRawBody, guardMutation, rateLimit, limit,
   clean, cleanMultiline, isEmail, slugOk, digits, isHex, isDate, isTime,
   clampInt, clampMoney, isSafeUrl, isDataImage, cleanPhone, toE164,
   passwordOk, handler, noDatabase, dbFrom, RESERVED_SLUGS

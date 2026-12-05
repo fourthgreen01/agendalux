@@ -173,6 +173,14 @@ function statusPill(s) {
   return map[s] || esc(s);
 }
 
+function reminderChips(b) {
+  const chip = (label, sent, icon) => '<span class="remind-chip ' + (sent ? 'sent' : 'pend')
+    + '" title="' + label + ': ' + (sent ? 'enviado' : 'pendente') + '">'
+    + '<i data-lucide="' + icon + '"></i>' + esc(label) + '</span>';
+  return chip('E-mail', !!b.reminderEmailSent, 'mail') + ' '
+    + chip('WhatsApp', !!b.reminderWhatsAppSent, 'message-circle');
+}
+
 /* ═════════ agendamentos ═════════ */
 function adAgendamentos() {
   const bs = allBookings().slice().reverse();
@@ -180,25 +188,32 @@ function adAgendamentos() {
   let rows = '';
   bs.forEach((b) => {
     const canDo = (b.status === 'confirmado' || b.status === 'pago');
+    const emailSent = !!b.reminderEmailSent;
+    const waSent = !!b.reminderWhatsAppSent;
     rows += '<tr>'
       + '<td><b>' + fmtDate(b.date) + '</b> · ' + esc(b.time) + '</td>'
       + '<td>' + esc(b.customer.name) + '</td><td>' + esc(b.customer.phone) + '</td>'
       + '<td>' + esc(b.serviceName) + '</td><td>' + esc(b.staffName) + '</td>'
       + '<td>' + (PAY_SHORT[b.payment] || esc(b.payment)) + '</td>'
       + '<td class="money">' + BRL(b.price) + '</td><td>' + statusPill(b.status) + '</td>'
+      + '<td>' + reminderChips(b) + '</td>'
       + '<td><div class="actions">'
       + (canDo ? '<button class="icon-btn" title="Marcar concluído" data-done="' + esc(b.id) + '">'
         + '<i data-lucide="check"></i></button>'
         + '<button class="icon-btn danger" title="Cancelar" data-cancel="' + esc(b.id) + '">'
         + '<i data-lucide="x"></i></button>' : '')
+      + (!emailSent ? '<button class="icon-btn" title="Reenviar lembrete por e-mail" data-resend-email="'
+        + esc(b.id) + '"><i data-lucide="mail"></i></button>' : '')
+      + (!waSent ? '<button class="icon-btn" title="Reenviar lembrete por WhatsApp" data-resend-wa="'
+        + esc(b.id) + '"><i data-lucide="message-circle"></i></button>' : '')
       + '</div></td></tr>';
   });
-  if (!rows) rows = '<tr><td colspan="9" class="hint">Nenhum agendamento ainda.</td></tr>';
+  if (!rows) rows = '<tr><td colspan="10" class="hint">Nenhum agendamento ainda.</td></tr>';
 
   return '<div class="admin-head"><div><h2>Agendamentos</h2><p>' + bs.length + ' no total</p></div></div>'
     + '<div class="tbl-wrap tbl-scroll"><table class="tbl"><thead><tr>'
     + '<th>Data</th><th>Cliente</th><th>Contato</th><th>Serviço</th><th>Profissional</th>'
-    + '<th>Pgto</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody>'
+    + '<th>Pgto</th><th>Valor</th><th>Status</th><th>Lembretes</th><th></th></tr></thead><tbody>'
     + rows + '</tbody></table></div>';
 }
 
@@ -416,6 +431,20 @@ async function requireSuperAdmin() {
   }
 }
 
+function parseValidade(value) {
+  if (value === null || value === undefined || value === '') return NaN;
+  const raw = String(value);
+  const parts = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s]|$)/);
+  if (parts) {
+    const year = Number(parts[1]);
+    const month = Number(parts[2]);
+    const day = Number(parts[3]);
+    const check = new Date(Date.UTC(year, month - 1, day));
+    if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return NaN;
+  }
+  return Date.parse(raw);
+}
+
 async function adEmpresas() {
   let tenants = [];
   let err = null;
@@ -440,16 +469,30 @@ async function adEmpresas() {
   const now = Date.now();
   let cards = '';
   (tenants || []).forEach((t) => {
-    const exp = t.trial_ends_at || t.plano_ate;
-    const expDate = exp ? new Date(exp).getTime() : null;
-    const dias = expDate ? Math.max(0, Math.ceil((expDate - now) / 86400000)) : 0;
-    const ativo = expDate ? expDate > now : true;
-    const planoNome = t.plano === 'mensal' ? 'Mensal' : t.plano === 'anual' ? 'Anual' : 'Grátis';
-    const planoPill = t.plano === 'trial' ? '<span class="pill pay">Trial ' + dias + ' dia(s)</span>'
+    const planoPago = t.plano === 'mensal' || t.plano === 'anual';
+    const planoTrial = t.plano === 'trial' || !!t.trial_ends_at;
+    const exp = planoPago ? t.plano_ate : t.trial_ends_at;
+    const temVencimento = planoPago || planoTrial;
+    const expDate = parseValidade(exp);
+    const dataValida = Number.isFinite(expDate);
+    const expirado = temVencimento && (!dataValida || expDate <= now);
+    const ativo = !!t.is_active && !expirado;
+    const dias = dataValida ? Math.ceil((expDate - now) / 86400000) : null;
+    const planoNome = t.plano === 'mensal' ? 'Mensal' : t.plano === 'anual' ? 'Anual' : (planoTrial ? 'Trial' : 'Grátis');
+    const planoPill = planoPago ? '<span class="pill ok">' + esc(planoNome) + '</span>'
+      : planoTrial && dataValida ? '<span class="pill pay">Trial ' + Math.max(0, dias) + ' dia(s)</span>'
+      : planoTrial && !dataValida ? '<span class="pill dgr">Validade inválida</span>'
       : t.plano === 'mensal' ? '<span class="pill ok">Mensal</span>'
       : t.plano === 'anual' ? '<span class="pill ok">Anual</span>'
       : '<span class="pill">Grátis</span>';
-    const statusPill = t.is_active ? '<span class="pill ok">Ativa</span>' : '<span class="pill dgr">Desativada</span>';
+    const statusPill = !t.is_active ? '<span class="pill dgr">Desativada</span>'
+      : expirado && temVencimento ? '<span class="pill dgr">' + (dataValida ? 'Expirada' : 'Validade inválida') + '</span>'
+      : '<span class="pill ok">Ativa</span>';
+    const validade = !temVencimento ? ''
+      : !dataValida ? (exp ? 'Data inválida' : 'Não definida')
+      : !expirado ? 'Expira em ' + dias + ' dia(s)'
+      : dias === 0 ? 'Vencido hoje'
+      : 'Vencido há ' + Math.abs(dias) + ' dia(s)';
 
     cards += '<div class="emp-card" data-tenant-id="' + esc(t.id) + '">'
       + '<div class="emp-head">'
@@ -461,7 +504,7 @@ async function adEmpresas() {
       + '</div>'
       + '<div class="emp-body">'
       + '<div class="emp-row"><span class="emp-lbl">Plano</span><span class="emp-val">' + esc(planoNome) + '</span></div>'
-      + (ativo && expDate ? '<div class="emp-row"><span class="emp-lbl">Expira em</span><span class="emp-val">' + dias + ' dia(s)</span></div>' : '')
+      + (temVencimento ? '<div class="emp-row"><span class="emp-lbl">Validade</span><span class="emp-val">' + esc(validade) + '</span></div>' : '')
       + '<div class="emp-row"><span class="emp-lbl">Descrição</span><span class="emp-val">' + esc(t.descricao || '—') + '</span></div>'
       + '<div class="emp-row"><span class="emp-lbl">Telefone</span><span class="emp-val">' + esc(t.phone || '—') + '</span></div>'
       + '<div class="emp-row"><span class="emp-lbl">Endereço</span><span class="emp-val">' + esc(t.address || '—') + '</span></div>'
@@ -474,10 +517,10 @@ async function adEmpresas() {
       + '<i data-lucide="edit-3"></i> Editar</button>'
       + (t.is_default ? '<button class="btn btn-ghost btn-sm" disabled style="opacity:.5">'
       + '<i data-lucide="lock"></i> Padrão</button>'
-      : !ativo ? '<button class="btn btn-ghost btn-sm" data-emp-activate="' + esc(t.id) + '">'
+      : !ativo && !expirado ? '<button class="btn btn-ghost btn-sm" data-emp-activate="' + esc(t.id) + '">'
       + '<i data-lucide="unlock"></i> Reativar</button>'
       : '<button class="btn btn-ghost btn-sm" data-emp-trial="' + esc(t.id) + '">'
-      + '<i data-lucide="clock"></i> Adicionar 15 dias</button>') + '</button>'
+      + '<i data-lucide="clock"></i> Adicionar 15 dias</button>')
       + '<button class="btn btn-ghost btn-sm danger" data-emp-del="' + esc(t.id) + '">'
       + '<i data-lucide="trash-2"></i> Desativar</button>'
       + '</div>'
@@ -698,6 +741,20 @@ function wireAdmin() {
       });
     };
   });
+  $$('[data-resend-email]').forEach((b) => {
+    b.onclick = async function () {
+      b.disabled = true;
+      try { await Data.resendReminder(b.dataset.resendEmail, 'email'); toast('Lembrete por e-mail reenviado'); await reloadTab(); }
+      catch (e) { toast(e.message, false); b.disabled = false; }
+    };
+  });
+  $$('[data-resend-wa]').forEach((b) => {
+    b.onclick = async function () {
+      b.disabled = true;
+      try { await Data.resendReminder(b.dataset.resendWa, 'whatsapp'); toast('Lembrete por WhatsApp reenviado'); await reloadTab(); }
+      catch (e) { toast(e.message, false); b.disabled = false; }
+    };
+  });
 
   /* serviços */
   T('#svc-add', function () { svcModal(null); });
@@ -793,15 +850,21 @@ function wireAdmin() {
         return;
       }
 
-      /* aumentar trial +15 dias */
+      /* estender a validade atual em 15 dias */
       if (btn.dataset.empTrial) {
-        confirmModal('Adicionar 15 dias de trial gratis para esta empresa?', 'Estender trial', async function () {
+        const t = (ADMIN.tenants || []).find((x) => x.id === id);
+        const pago = t && (t.plano === 'mensal' || t.plano === 'anual');
+        confirmModal('Adicionar 15 dias ao vencimento desta empresa?', 'Estender validade', async function () {
           try {
             if (!(await requireSuperAdmin())) return;
-            const novo = new Date(Date.now() + 15 * 86400000).toISOString();
-            const { error } = await Data.updateTenant(id, { trial_ends_at: novo });
-            if (error) throw new Error(error.message || 'Erro ao estender trial');
-            toast('Trial estendido em 15 dias');
+            const atual = pago && t ? t.plano_ate : t && t.trial_ends_at;
+            const atualMs = atual ? Date.parse(atual) : NaN;
+            const inicio = Number.isFinite(atualMs) && atualMs > Date.now() ? atualMs : Date.now();
+            const novo = new Date(inicio + 15 * 86400000).toISOString();
+            const patch = pago ? { plano_ate: novo, is_active: true } : { trial_ends_at: novo, is_active: true };
+            const { error } = await Data.updateTenant(id, patch);
+            if (error) throw new Error(error.message || 'Erro ao atualizar validade');
+            toast('Validade estendida em 15 dias');
             await reloadTab();
           } catch (e) { toast(e.message, false); }
         });
@@ -869,10 +932,12 @@ function wireAdmin() {
             openModal('<h3>Pagamento gerado</h3>'
               + '<p class="msub">Pague via Pix para ativar o plano ' + (planoSel === 'anual' ? 'anual' : 'mensal') + '</p>'
               + '<div style="text-align:center;margin:16px 0">'
-              + (pag.qrCodeLink ? '<a href="' + pag.qrCodeLink + '" target="_blank" rel="noopener">'
-              + '<img src="' + (pag.qrCode || '') + '" alt="QR Pix" style="width:200px"></a>' : '<p>QR code não disponível</p>')
+              + (pag.qrCode ? '<img src="' + esc(pag.qrCode) + '" alt="QR Pix" style="width:200px;margin:0 auto">'
+              : pag.qrCodeLink ? '<a href="' + esc(pag.qrCodeLink) + '" target="_blank" rel="noopener">Abrir QR Code Pix</a>'
+              : '<p>QR code não disponível</p>')
+              + (pag.pixCopiaCola ? '<div class="field"><label>Pix copia e cola</label><textarea class="input" readonly>' + esc(pag.pixCopiaCola) + '</textarea></div>' : '')
               + '</div>'
-              + '<div class="field"><label>Valor</span><span class="emp-val">R$ ' + (p / 100).toFixed(2) + '</span></div>'
+              + '<div class="field"><label>Valor</label><span class="emp-val">R$ ' + (p / 100).toFixed(2) + '</span></div>'
               + '<div class="modal-actions"><button class="btn btn-accent btn-sm" id="chk-confirmar">Confirmar pagamento</button>'
               + '<button class="btn btn-ghost btn-sm" data-close>Fechar</button></div>');
             $('#chk-confirmar').onclick = async function () {
