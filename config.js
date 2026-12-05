@@ -165,6 +165,22 @@ const Data = {
     if (!OFFLINE) { try { await API.post('/api/auth' + qs({ action: 'logout' }), {}); } catch (e) { /* segue */ } }
     setSession(null);
   },
+
+  /* ── empresa (super-admin, sem slug) ── */
+  async loginEmpresa(email, password, slug) {
+    if (OFFLINE) throw new Error('Servidor offline');
+    const r = await API.post('/api/auth' + qs({ action: 'login-empresa' }), { email, password, slug });
+    setSession(r.user);
+    window.__TENANT = r.tenant;
+    return r;
+  },
+  async registerEmpresa(payload) {
+    if (OFFLINE) throw new Error('Servidor offline');
+    const r = await API.post('/api/auth' + qs({ action: 'register-empresa' }), payload);
+    setSession(r.user);
+    window.__TENANT = r.tenant;
+    return r;
+  },
   async restoreSession() {
     const cached = readStore(K.ses, null);
     if (OFFLINE) { SESSION = cached && cached.id ? cached : null; return SESSION; }
@@ -637,10 +653,32 @@ function showNotFound(slug, customMsg) {
   if (window.Splash) Splash.done();
 }
 
+/* rotas que funcionam sem empresa (slug) na URL */
+const ROTAS_SEM_SLUG = new Set(['#/login-empresa', '#/cadastro-empresa']);
+
 async function boot() {
   const want = slugFromPath();
+  const hash = location.hash || '#/home';
+  const rotaEmpresa = ROTAS_SEM_SLUG.has(hash);
 
   if (window.Splash) Splash.step('Carregando configurações…', 45);
+
+  /* sem slug + rota de empresa: não busca tenant, segue direto */
+  if (!want && rotaEmpresa) {
+    OFFLINE = false;
+    TENANT_SLUG = '';
+    CONFIG = clone(DEFAULT_CONFIG);
+    applyTheme();
+    document.title = 'Agende Já · Empresas';
+    await Data.restoreSession();
+    try { if (typeof route === 'function') await route(); } catch (e) {
+      console.error(e);
+      toast('Erro ao renderizar a página: ' + e.message, false);
+    }
+    refreshIcons();
+    if (window.Splash) Splash.done();
+    return;
+  }
 
   let cfg = null;
   try {

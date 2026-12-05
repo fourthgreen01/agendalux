@@ -13,6 +13,8 @@ const { fail, handler } = require('./_lib/http');
 const ACTIONS = {
   login: require('./_lib/actions/auth-login'),
   register: require('./_lib/actions/auth-register'),
+  'login-empresa': require('./_lib/actions/auth-login-empresa'),
+  'register-empresa': require('./_lib/actions/auth-register-empresa'),
   logout: require('./_lib/actions/auth-logout'),
   me: require('./_lib/actions/auth-me'),
   hash: require('./_lib/actions/auth-hash')

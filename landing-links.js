@@ -1,8 +1,14 @@
-/* Links #/cadastro na landing abrem a tela de cadastro do app */
+/* Links da landing abrem as telas de empresa em /app (sem slug) */
 (function(){
   try {
     var h = location.hash || '';
-    if(/^#\/(cadastro|login|planos|checkout|pagamento|admin|booking|obrigado|home)$/.test(h)){
+    /* mapeia as rotas da landing para as rotas de empresa no /app */
+    var mapa = {
+      'cadastro': '/app#/cadastro-empresa',
+      'login': '/app#/login-empresa'
+    };
+    if (mapa[h]) { location.href = mapa[h]; return; }
+    if(/^#\/(planos|checkout|pagamento|admin|booking|obrigado|home)$/.test(h)){
       location.href = '/app' + h;
       return;
     }

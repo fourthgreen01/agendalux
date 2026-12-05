@@ -17,6 +17,7 @@ async function route() {
   const map = {
     '#/home': renderHome, '#/booking': renderBooking, '#/obrigado': renderThanks,
     '#/admin': renderAdmin, '#/login': renderLogin, '#/cadastro': renderRegister,
+    '#/login-empresa': renderLoginEmpresa, '#/cadastro-empresa': renderCadastroEmpresa,
     '#/pagamento': renderTrialExpired, '#/planos': renderPlanos, '#/checkout': renderCheckout
   };
   const fn = map[h] || renderHome;
@@ -768,6 +769,105 @@ async function renderCheckout() {
       };
     } catch (e) {
       btn.disabled = false; btn.textContent = 'Pagar R$ ' + (valor / 100).toFixed(2);
+      toast(e.message, false);
+    }
+  };
+}
+
+/* ═════════ 6. LOGIN DE EMPRESA (super-admin, sem slug) ═════════ */
+function renderLoginEmpresa() {
+  $('#app').innerHTML =
+    '<div class="wordmark">Agende Já</div>'
+    + '<div class="auth-shell">'
+    + '<div class="auth-card">'
+    + '<div class="brand-logo brand-logo-text"><span class="ui-logo">A</span><span class="ui-bname">Agende Já</span></div>'
+    + '<h2>Entrar — Gestor</h2>'
+    + '<p class="asub">Acesso ao painel da sua empresa</p>'
+    + '<div class="field"><label>E-mail</label>'
+    + '<input class="input" id="le-email" type="email" autocomplete="username" placeholder="seu@email.com"></div>'
+    + '<div class="field"><label>Senha</label>'
+    + '<input class="input" id="le-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>'
+    + '<div class="field"><label>Endereço da sua página (opcional)</label>'
+    + '<input class="input" id="le-slug" placeholder="minha-empresa" spellcheck="false" '
+    + 'title="só letras minúsculas, números e hífen">'
+    + '<span class="hint" style="font-size:11px">Deixe em branco para entrar com apenas e-mail e senha</span></div>'
+    + '<button class="btn btn-solid" style="width:100%;justify-content:center" id="le-go">Entrar</button>'
+    + '<p class="auth-alt">Ainda não tem empresa? <a href="#/cadastro-empresa">Criar minha empresa</a></p>'
+    + '</div></div>';
+  refreshIcons();
+
+  const tryLogin = async function () {
+    const btn = $('#le-go');
+    const email = $('#le-email').value.trim(), pass = $('#le-pass').value;
+    const slug = String($('#le-slug').value || '').trim().toLowerCase();
+    if (!email || !pass) return toast('Informe e-mail e senha', false);
+    btn.disabled = true; btn.textContent = 'Entrando…';
+    try {
+      const r = await Data.loginEmpresa(email, pass, slug || undefined);
+      toast('Olá, ' + String(r.user.name).split(' ')[0] + '!');
+      btn.disabled = false; btn.textContent = 'Entrar';
+      go(r.tenant && r.tenant.slug ? '#/' + r.tenant.slug + '#/admin' : '#/admin');
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Entrar';
+      toast(e.message, false);
+    }
+  };
+  $('#le-go').onclick = tryLogin;
+  $('#le-pass').onkeydown = (e) => { if (e.key === 'Enter') tryLogin(); };
+}
+
+/* ═════════ 7. CADASTRO DE EMPRESA (super-admin, sem slug) ═════════ */
+function renderCadastroEmpresa() {
+  $('#app').innerHTML =
+    '<div class="wordmark">Agende Já</div>'
+    + '<div class="auth-shell">'
+    + '<div class="auth-card">'
+    + '<div class="brand-logo brand-logo-text"><span class="ui-logo">A</span><span class="ui-bname">Agende Já</span></div>'
+    + '<h2>Criar minha empresa</h2>'
+    + '<p class="asub">Sua página de agendamento fica em /seu-slug</p>'
+    + '<div class="field"><label>Nome da empresa</label>'
+    + '<input class="input" id="ce-name" placeholder="Bella Hair"></div>'
+    + '<div class="field"><label>Endereço da página (slug)</label>'
+    + '<input class="input" id="ce-slug" placeholder="bella-hair" spellcheck="false" '
+    + 'title="só letras minúsculas, números e hífen">'
+    + '<span class="hint" style="font-size:11px">Sua página ficará em /bella-hair</span></div>'
+    + '<div class="field"><label>Seu nome (responsável)</label>'
+    + '<input class="input" id="ce-responsible" placeholder="Seu nome completo"></div>'
+    + '<div class="field"><label>Telefone / WhatsApp</label>'
+    + '<input class="input" id="ce-phone" placeholder="(11) 90000-0000"></div>'
+    + '<div class="field"><label>E-mail</label>'
+    + '<input class="input" id="ce-email" type="email" placeholder="seu@email.com"></div>'
+    + '<div class="field"><label>Senha</label>'
+    + '<input class="input" id="ce-pass" type="password" placeholder="8+ caracteres, com letra e número"></div>'
+    + '<button class="btn btn-solid" style="width:100%;justify-content:center" id="ce-go">Criar minha empresa</button>'
+    + '<p class="auth-alt">Já tem empresa? <a href="#/login-empresa">Entrar</a></p>'
+    + '</div></div>';
+  refreshIcons();
+
+  $('#ce-phone').oninput = (e) => { e.target.value = maskPhone(e.target.value); };
+
+  $('#ce-go').onclick = async function () {
+    const name = $('#ce-name').value.trim(), slug = String($('#ce-slug').value || '').trim().toLowerCase(),
+      responsible = $('#ce-responsible').value.trim(), phone = $('#ce-phone').value,
+      email = $('#ce-email').value.trim(), pass = $('#ce-pass').value;
+    if (name.length < 2) return toast('Informe o nome da empresa', false);
+    if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length < 3 || slug.length > 40) {
+      return toast('Slug inválido: use letras minúsculas, números e hífen (3 a 40)', false);
+    }
+    if (responsible.length < 2) return toast('Informe seu nome completo', false);
+    if (phone.replace(/\D/g, '').length < 10) return toast('Telefone inválido', false);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('E-mail inválido', false);
+    if (pass.length < 8 || !/[A-Za-z]/.test(pass) || !/\d/.test(pass)) {
+      return toast('Senha precisa de 8+ caracteres, com letras e números', false);
+    }
+    const btn = $('#ce-go');
+    btn.disabled = true; btn.textContent = 'Criando…';
+    try {
+      const r = await Data.registerEmpresa({ name, slug, email, phone, password: pass, responsible });
+      toast('Empresa criada! Bem-vindo(a) ' + String(r.user.name).split(' ')[0]);
+      go(r.tenant && r.tenant.slug ? '#/' + r.tenant.slug + '#/admin' : '#/admin');
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Criar minha empresa';
       toast(e.message, false);
     }
   };

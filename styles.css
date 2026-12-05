@@ -275,6 +275,21 @@ footer.site{padding:26px 0 60px;font-size:12.5px;color:var(--muted);display:flex
 .auth-back{position:absolute;top:26px;left:26px;z-index:1}
 
 /* ╝╝╝╝╝╝╝╝╝╝ ADMIN ╝╝╝╝╝╝╝╝╝╝ */
+/* logo de texto nas telas de empresa (/app#/login-empresa e /app#/cadastro-empresa) */
+.auth-card .brand-logo.brand-logo-text{
+  width:auto;height:auto;background:none;border-radius:0;overflow:visible;
+  padding:0;margin:0 auto 26px;display:flex;align-items:center;gap:10px;justify-content:center
+}
+.ui-logo{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:10px;background:var(--ink);color:var(--bg);
+  font-family:var(--font-serif);font-weight:700;font-size:20px;letter-spacing:-.02em
+}
+.ui-bname{
+  font-family:var(--font-serif);font-weight:700;font-size:20px;color:var(--ink);
+  letter-spacing:-.01em
+}
+
 .admin{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
 .admin-side{border-right:1px solid var(--line);background:var(--surface);padding:24px 16px;
   display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
